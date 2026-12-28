@@ -7,7 +7,7 @@
   "homepage": "https://github.com/qatonic/qaira#readme",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/qatonic/qaira.git",
+    "url": "git+https://github.com/QATonic/qaira.git",
     "directory": "packages/cli"
   },
   "bugs": {
