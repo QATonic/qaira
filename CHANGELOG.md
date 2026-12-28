@@ -19,6 +19,20 @@ kept, unchanged, in [docs/history/qaios-changelog.md](docs/history/qaios-changel
   1.32.3 and `es-toolkit` at least 1.53.1, and the lockfile moves their affected dependencies
   (among them `cross-spawn`, which starts MCP servers) to patched releases. One advisory remains:
   zod 3 (GHSA-mrhx-c7xc-m3w5) is fixed only in zod 4, a separate migration.
+- **Vulnerabilities are reported on GitHub.** Use the repository's private vulnerability report; the
+  `security@qaira.dev` address is no longer used.
+
+### Changed
+
+- **The source is public** at [github.com/qatonic/qaira](https://github.com/qatonic/qaira).
+
+### Documentation
+
+- **TRUST mode is described as it behaves.** The READMEs and FAQ said it approves only up to MEDIUM
+  risk above 0.85 confidence. It passes designs and generated tests at HIGH risk too, whatever the
+  confidence, and always stops only for CRITICAL. The behaviour has not changed. The npm README also
+  no longer suggests `qaira config set mode TRUST`, which Qaira refuses.
+- **The comparison with other tools is up to date**, including what they offer and Qaira does not.
 
 ## [0.3.0] — 2026-12-06
 

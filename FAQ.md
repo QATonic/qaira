@@ -11,19 +11,19 @@ An open-source AI QA engineer that lives in your terminal — designs,
 writes, runs, heals, and explores tests for web UI and APIs, with a
 hash-chained audit log of every decision.
 
-## How is this different from Mabl / Testim / Functionize?
+## How is this different from mabl or Functionize?
 
-Those are SaaS dashboards aimed at enterprise QA teams. Qaira is a
-local-first MIT CLI aimed at developers and small teams who already
-work in the terminal. The comparison table in the README has the
-detail.
+Those are paid, closed-source platforms with hosted dashboards and team
+features. Qaira is a local-first MIT CLI for developers and small teams
+who already work in the terminal, and its tests are Playwright files in
+your repo. The comparison table in the README has the detail.
 
-## How is this different from "Playwright + ChatGPT"?
+## How is this different from a coding agent with Playwright?
 
-You become the orchestrator in that setup — you copy-paste the
-DOM, the failure, the locator, between the browser and the chat.
-Qaira is the orchestrator: it drives the design → write → run →
-heal cycle, keeps the audit log, enforces the cost cap.
+A general coding agent can write, run and fix Playwright tests. Qaira adds
+the parts you would otherwise manage yourself: a structured design before
+any test is written, review gates by risk, checks on generated code and
+locator fixes, a cost cap, and a tamper-evident audit log.
 
 ## Does Qaira replace Playwright?
 
@@ -76,8 +76,8 @@ either dropping the triggers or forging hashes — both of which
 
 A pause point where a workflow may stop for human review based on
 `risk × confidence × mode`. Default LITE mode pauses for HIGH or
-CRITICAL risk; FULL pauses on everything; TRUST auto-approves up to
-MEDIUM risk above 0.85 confidence. `qaira review` is the TUI for
+CRITICAL risk; FULL pauses from MEDIUM risk up and notifies you about
+LOW; TRUST pauses only for CRITICAL risk. `qaira review` is the TUI for
 walking pending gates.
 
 ## Can I add my own skill?

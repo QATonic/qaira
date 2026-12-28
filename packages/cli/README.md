@@ -244,12 +244,13 @@ aren't individually certified.
 
 ### Operating modes
 
-- **LITE** (default) — HIGH/CRITICAL risk pauses for review; routine work flows through.
+- **LITE** (default) — HIGH and CRITICAL risk pauses for review and locator fixes are queued; routine work flows through.
 - **FULL** — every gate active, every AI decision reviewable.
-- **TRUST** — auto-approve when confidence > 0.85 and risk ≤ MEDIUM; CRITICAL still notifies.
+- **TRUST** — almost nothing pauses: designs and generated tests pass at LOW, MEDIUM and HIGH risk; only CRITICAL always stops for review. Locator fixes above 0.85 confidence that Qaira recommends are applied to your test files.
 
 ```bash
-qaira config set mode TRUST
+qaira config set mode FULL   # LITE or FULL
+qaira run --mode TRUST       # per command; the project config cannot set TRUST
 ```
 
 ---
