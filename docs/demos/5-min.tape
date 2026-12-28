@@ -7,8 +7,8 @@
 #
 # Real LLM calls (~$0.10). Re-record on minor bumps.
 
-Output 5-min.gif
-Output 5-min.mp4
+Output "5-min.gif"
+Output "5-min.mp4"
 
 Set Theme "Dracula"
 Set FontSize 14
@@ -44,7 +44,7 @@ Sleep 3s
 # Step 2 — introduce a deliberate CSS change.
 Type@30ms "# 2. Make a deliberate CSS change in the sample app"
 Enter
-Type@30ms "# (changing the primary button background — intentional restyle)"
+Type@30ms "# (changing the primary button background: an intentional restyle)"
 Enter
 Type@30ms "sed -i.bak 's/#0a84ff/#22c55e/g' \\"
 Enter
@@ -54,7 +54,7 @@ Enter
 Sleep 2s
 
 # Step 3 — run snapshot check.
-Type@30ms "# 3. Run snapshot check — Qaira will diff and classify"
+Type@30ms "# 3. Run snapshot check: Qaira will diff and classify"
 Enter
 Type@30ms "qaira snapshot check --base-url http://localhost:3000"
 Sleep 500ms

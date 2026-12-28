@@ -22,8 +22,14 @@ jobs:
   ci:
     uses: ./.github/workflows/ci.yml
 
+  # Recorded outside the release job, which can publish to npm: the recorder is
+  # a downloaded binary. A failed recording does not stop the release.
+  demo:
+    uses: ./.github/workflows/demo.yml
+
   release:
-    needs: ci
+    needs: [ci, demo]
+    if: ${{ !cancelled() && needs.ci.result == 'success' }}
     runs-on: ubuntu-latest
     # npm's trusted publisher for `qaira` names this repository, this file
     # (release.yml) and this environment. Renaming any of them breaks publishing.
@@ -51,33 +57,6 @@ jobs:
       # Typecheck, lint and tests already ran in the ci job above.
       - name: Build
         run: pnpm build
-
-      # D5: record the 60-second hero demo GIF from docs/demos/60-second.tape.
-      # The 3-min + 5-min tapes need ANTHROPIC_API_KEY + network access to
-      # Anthropic + the sample app; skip those here (they're produced on
-      # demand by the maintainer with `vhs docs/demos/3-min.tape`).
-      - name: Install VHS dependencies (ttyd, ffmpeg)
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y ttyd ffmpeg
-        continue-on-error: true
-
-      - name: Install VHS
-        # Release file names carry the version (vhs_<v>_Linux_x86_64.tar.gz); the old
-        # "latest/download/vhs_linux_amd64.tar.gz" URL now 404s. Pinned for repeatability.
-        env:
-          VHS_VERSION: 0.12.1
-        run: |
-          curl -fsSL "https://github.com/charmbracelet/vhs/releases/download/v${VHS_VERSION}/vhs_${VHS_VERSION}_Linux_x86_64.tar.gz" \
-            | tar -xz -C /tmp
-          sudo mv /tmp/vhs*/vhs /usr/local/bin/
-        continue-on-error: true
-
-      - name: Record 60-second demo GIF
-        run: |
-          cd docs/demos
-          vhs 60-second.tape || echo "VHS recording failed (continue) — demo GIF will be re-recorded by hand."
-        continue-on-error: true
 
       - name: Validate version matches tag
         run: |
@@ -110,6 +89,14 @@ jobs:
           if [[ "$GITHUB_REF_NAME" == *-* ]]; then DIST_TAG=next; fi
           npm pack --pack-destination "$RUNNER_TEMP"
           npm publish "$RUNNER_TEMP/qaira-${GITHUB_REF_NAME#v}.tgz" --access public --tag "$DIST_TAG"
+
+      - name: Fetch the demo GIF
+        if: needs.demo.result == 'success'
+        uses: actions/download-artifact@v4
+        with:
+          name: demo-gif
+          path: docs/demos
+        continue-on-error: true
 
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2

@@ -6,8 +6,8 @@
 #
 # Real LLM calls (~$0.05). Re-record on minor bumps.
 
-Output 3-min.gif
-Output 3-min.mp4
+Output "3-min.gif"
+Output "3-min.mp4"
 
 Set Theme "Dracula"
 Set FontSize 14
