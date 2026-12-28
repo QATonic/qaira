@@ -75,7 +75,7 @@ Audit chain still valid (qaira history --verify).
 
 ## Why Qaira
 
-Existing AI testing tools (Mabl, Functionize, Testim, etc.) are SaaS dashboards that take you out of your developer workflow, are closed-source, and are priced for enterprise. Free alternatives (Playwright + ChatGPT) work but require you to be the orchestrator.
+Commercial AI testing platforms (mabl, Functionize and others) are closed-source paid services, and your tests usually live in the vendor's platform. A general coding agent with Playwright can write and fix tests well, but deciding what to test, reviewing each change, limiting cost and keeping a record are up to you.
 
 Qaira fills the gap:
 
@@ -249,9 +249,9 @@ For contributors:
 
 Qaira has three modes that control how strictly human gates apply:
 
-- **LITE** (default for every fresh `qaira init`) — minimum gates: HIGH/CRITICAL risk pauses for review, everything else flows through. The "I want to see the spec before it ships, but I trust the model on routine work" mode.
+- **LITE** (default for every fresh `qaira init`) — a HIGH or CRITICAL risk design or generated test pauses for review, and locator fixes are queued for you instead of applied. Everything else flows through.
 - **FULL** — every gate active, every AI decision reviewable. Recommended for regulated industries or when you're still calibrating trust.
-- **TRUST** — auto-approve when confidence > 0.85 and risk ≤ MEDIUM. CRITICAL risk still notifies. Audit log captures every decision; review later via `qaira history`. Recommended once you've watched a dozen workflows under LITE and feel calibrated.
+- **TRUST** — almost nothing pauses. Designs and generated tests pass without review at LOW, MEDIUM **and HIGH** risk, even when the model's confidence is low; only CRITICAL risk always stops for review. A locator fix is written to your test files without asking when its confidence is above 0.85 and Qaira recommends applying it, and an agent session may write and run tests without asking. The audit log records every decision, so you can review later with `qaira history`. Use it once you've watched a dozen workflows under LITE and agree with its choices.
 
 A skill's confidence is the model's own estimate, so it can only add a review in LITE and
 FULL (low confidence escalates a gate), never remove one; only TRUST lets high confidence
@@ -432,16 +432,22 @@ If you're using AI agents to contribute, read [`CLAUDE.md`](CLAUDE.md) — it's 
 
 ## Comparison with alternatives
 
-|                                 | Qaira                         | Mabl / Testim / Functionize | Playwright + ChatGPT |
-| ------------------------------- | ----------------------------- | --------------------------- | -------------------- |
-| Open source                     | ✓ MIT                         | ✗                           | ✓ (Playwright)       |
-| CLI-first                       | ✓                             | ✗                           | ✓                    |
-| Audit log                       | ✓ hash-chained                | varies                      | ✗                    |
-| MCP-native extensions           | ✓                             | ✗                           | ✗                    |
-| Local-first                     | ✓                             | ✗                           | ✓                    |
-| AI-driven design + write + heal | ✓                             | ✓                           | DIY                  |
-| Visual regression               | ✓ AI-classified               | ✓                           | DIY                  |
-| Cost                            | Free CLI · paid cloud (later) | $$$ enterprise              | Free + your LLM bill |
+|                                    | Qaira                                    | Commercial platforms (mabl, Functionize)                   | Coding agent + Playwright CLI              |
+| ---------------------------------- | ---------------------------------------- | ---------------------------------------------------------- | ------------------------------------------ |
+| Open source                        | ✓ MIT                                    | ✗                                                          | Playwright yes; the agent varies           |
+| Where tests live                   | Playwright files in your repo            | The vendor's platform (mabl can export many to Playwright) | Playwright files in your repo              |
+| Designs, writes and heals tests    | ✓                                        | ✓                                                          | ✓, as you prompt it                        |
+| Terminal use                       | ✓                                        | mabl has a CLI                                             | ✓                                          |
+| MCP                                | Uses MCP servers; does not offer one yet | Both offer an MCP server                                   | ✓                                          |
+| Human review                       | Gates by risk, confidence and mode       | Varies                                                     | The agent's own permission prompts         |
+| Record of decisions                | Hash-chained local audit log             | Activity logs or audit trail                               | Not test-specific                          |
+| Visual regression                  | ✓ AI-classified                          | mabl: ✓                                                    | Playwright screenshots; triage is yours    |
+| Native mobile apps                 | ✗                                        | mabl: paid add-on                                          | ✗                                          |
+| Hosted dashboard and team features | ✗                                        | ✓                                                          | ✗                                          |
+| Cost                               | Free, plus your LLM usage                | Paid, by credits                                           | Playwright is free, plus your agent's cost |
+
+Checked against the vendors' public pages in December 2026. These products change quickly; please
+[open an issue](https://github.com/qatonic/qaira/issues) if something here is wrong.
 
 ---
 
