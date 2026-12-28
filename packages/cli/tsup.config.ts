@@ -1,7 +1,7 @@
 import { defineConfig } from 'tsup';
 
 export default defineConfig({
-  // The validation worker is its own entry so loading it in a worker thread never
+  // The validation worker is its own entry so forking it as a child process never
   // starts the CLI; the runtime looks for it at dist/validation/worker.js.
   entry: {
     index: 'src/index.ts',

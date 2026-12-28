@@ -41,7 +41,7 @@ export type ValidateGeneratedTestsOptions = {
   helpers?: readonly string[];
   signal?: AbortSignal;
   /**
-   * Limits for the worker thread the compiler runs in (defaults: `VALIDATION_LIMITS`). Running
+   * Limits for the child process the compiler runs in (defaults: `VALIDATION_LIMITS`). Running
    * from source, with no built worker, validation runs in-process without them.
    */
   limits?: { heapMb?: number; timeoutMs?: number };

@@ -11,6 +11,15 @@ between minor versions; see the
 Qaira continues the project formerly named QAIOS. Its release history up to QAIOS 0.6.1 is
 kept, unchanged, in [docs/history/qaios-changelog.md](docs/history/qaios-changelog.md).
 
+## [Unreleased]
+
+### Fixed
+
+- **Running out of memory while checking generated tests no longer ends Qaira.** The compiler now
+  runs in its own process instead of a thread. Before, Node could abort all of Qaira when a batch
+  or a project's types exceeded the memory limit, instead of reporting
+  `qaira.validation.resource_limit`.
+
 ## [0.3.1] — 2026-12-28
 
 ### Security

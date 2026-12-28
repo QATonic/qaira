@@ -1,5 +1,5 @@
 /**
- * Integration: generated-test validation in the built worker thread (dist/validation/worker.js,
+ * Integration: generated-test validation in the built worker process (dist/validation/worker.js,
  * produced by `pnpm build`, which CI runs before tests). The real compiler runs under the
  * worker's memory and time limits.
  */

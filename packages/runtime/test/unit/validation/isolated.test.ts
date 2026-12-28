@@ -1,6 +1,6 @@
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { validateInWorker, VALIDATION_LIMITS } from '../../../src/validation/isolated.js';
 import { validateGeneratedTests } from '../../../src/validation/validate-generated-tests.js';
 import type { ValidateGeneratedTestsOptions } from '../../../src/validation/types.js';
@@ -13,6 +13,10 @@ const options = (mode: string, extra: Partial<ValidateGeneratedTestsOptions> = {
   testDir: 'tests',
   files: [{ path: 'tests/a.spec.ts', contents: mode, kind: 'spec' as const }],
   ...extra,
+});
+
+afterEach(() => {
+  vi.unstubAllEnvs();
 });
 
 describe('validateInWorker', () => {
@@ -47,6 +51,31 @@ describe('validateInWorker', () => {
     });
   }, 30_000);
 
+  it('survives V8 aborting the worker instead of raising an out-of-memory error', async () => {
+    const report = await validateInWorker(options('abort-memory'), stub);
+    expect(report.diagnostics).toEqual([
+      expect.objectContaining({
+        code: 'qaira.validation.resource_limit',
+        message: expect.stringContaining('memory limit'),
+      }),
+    ]);
+  }, 30_000);
+
+  it('keeps the heap limit when NODE_OPTIONS sets a larger one', async () => {
+    vi.stubEnv('NODE_OPTIONS', '--max-old-space-size=4096');
+    const report = await validateInWorker(options('memory', { limits: { heapMb: 64 } }), stub);
+    expect(report.diagnostics[0]!.code).toBe('qaira.validation.resource_limit');
+  }, 30_000);
+
+  it("withholds Qaira's own credentials from the worker", async () => {
+    vi.stubEnv('ANTHROPIC_API_KEY', 'sk-test');
+    vi.stubEnv('QAIRA_TEST_MARKER', 'kept');
+    const report = await validateInWorker(options('env'), stub);
+    const env = JSON.parse(report.diagnostics[0]!.message) as Record<string, string>;
+    expect(env['QAIRA_TEST_MARKER']).toBe('kept');
+    expect(env['ANTHROPIC_API_KEY']).toBeUndefined();
+  });
+
   it('fails validation when the compiler exceeds its time limit', async () => {
     const report = await validateInWorker(options('hang', { limits: { timeoutMs: 300 } }), stub);
     expect(report.diagnostics).toEqual([
@@ -57,7 +86,7 @@ describe('validateInWorker', () => {
     ]);
   });
 
-  it('terminates the worker and throws when cancelled', async () => {
+  it('kills the worker and throws when cancelled', async () => {
     const controller = new AbortController();
     const pending = validateInWorker(options('hang', { signal: controller.signal }), stub);
     setTimeout(() => controller.abort(), 100);
@@ -76,7 +105,11 @@ describe('validateInWorker', () => {
     });
     await expect(validateInWorker(options('exit'), stub)).rejects.toMatchObject({
       code: 'qaira.validation.worker_failed',
+      message: expect.stringContaining('code 3'),
     });
+    await expect(
+      validateInWorker(options('report'), path.join(here, 'no-such-worker.mjs')),
+    ).rejects.toMatchObject({ code: 'qaira.validation.worker_failed' });
   });
 
   it('uses the worker when one is given, with defaults well above the representative workload', async () => {
