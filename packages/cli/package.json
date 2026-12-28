@@ -1,6 +1,6 @@
 {
   "name": "qaira",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "type": "module",
   "description": "AI QA engineer in your terminal — designs, writes, runs, heals, and explores tests with tamper-evident local history.",
   "license": "MIT",

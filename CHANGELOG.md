@@ -11,7 +11,7 @@ between minor versions; see the
 Qaira continues the project formerly named QAIOS. Its release history up to QAIOS 0.6.1 is
 kept, unchanged, in [docs/history/qaios-changelog.md](docs/history/qaios-changelog.md).
 
-## [Unreleased]
+## [0.3.1] — 2026-12-28
 
 ### Security
 
