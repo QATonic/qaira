@@ -18,6 +18,7 @@ export * from './utils/locator-verify.js';
 
 // Errors
 export * from './errors.js';
+export * from './utils/json-schema.js';
 export * from './utils/portable-path.js';
 export * from './utils/relativize-base-url.js';
 export * from './utils/page-links.js';

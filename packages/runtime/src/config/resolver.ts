@@ -1,5 +1,5 @@
 import { QairaConfig, type QairaConfig as QairaConfigValue } from '@qaira/shared';
-import type { z } from 'zod';
+import { z } from 'zod';
 
 export const CONFIG_LAYER_ORDER = [
   'organization',
@@ -42,12 +42,6 @@ export interface ConfigResolution {
   diagnostics: ConfigDiagnostic[];
   explanations: ConfigExplanation[];
 }
-
-type SchemaDef = {
-  typeName?: string;
-  innerType?: z.ZodTypeAny;
-  type?: z.ZodTypeAny;
-};
 
 type ValueOrigin = Pick<ConfigExplanation, 'layer' | 'source'>;
 
@@ -191,17 +185,16 @@ function collectConflictDiagnostics(
 const REMOVED_SETTINGS: ReadonlySet<string> = new Set(['telemetry']);
 
 function collectUnknownPaths(
-  schema: z.ZodTypeAny,
+  schema: z.core.$ZodType,
   value: unknown,
   path: string,
   layer: ConfigLayer,
   diagnostics: ConfigDiagnostic[],
 ): void {
   const unwrapped = unwrapSchema(schema);
-  const def = unwrapped._def as SchemaDef;
 
-  if (def.typeName === 'ZodObject' && isPlainObject(value)) {
-    const shape = (unwrapped as unknown as z.ZodObject<z.ZodRawShape>).shape;
+  if (unwrapped instanceof z.ZodObject && isPlainObject(value)) {
+    const shape = unwrapped.shape as z.ZodRawShape;
     for (const key of Object.keys(value).sort()) {
       const childPath = path.length === 0 ? key : `${path}.${key}`;
       const childSchema = shape[key];
@@ -223,19 +216,23 @@ function collectUnknownPaths(
     return;
   }
 
-  if (def.typeName === 'ZodArray' && Array.isArray(value) && def.type !== undefined) {
+  if (unwrapped instanceof z.ZodArray && Array.isArray(value)) {
     value.forEach((entry, index) => {
-      collectUnknownPaths(def.type!, entry, `${path}[${index}]`, layer, diagnostics);
+      collectUnknownPaths(unwrapped.element, entry, `${path}[${index}]`, layer, diagnostics);
     });
   }
 }
 
-function unwrapSchema(schema: z.ZodTypeAny): z.ZodTypeAny {
+/** The schema inside default, prefault, optional and nullable wrappers. */
+function unwrapSchema(schema: z.core.$ZodType): z.core.$ZodType {
   let current = schema;
-  for (let guard = 0; guard < 10; guard++) {
-    const def = current._def as SchemaDef;
-    if (def.innerType === undefined) return current;
-    current = def.innerType;
+  while (
+    current instanceof z.ZodDefault ||
+    current instanceof z.ZodPrefault ||
+    current instanceof z.ZodOptional ||
+    current instanceof z.ZodNullable
+  ) {
+    current = current.unwrap();
   }
   return current;
 }
@@ -297,15 +294,15 @@ function isPlainObject(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
-function formatPath(path: readonly (string | number)[]): string {
+function formatPath(path: readonly PropertyKey[]): string {
   if (path.length === 0) return '<root>';
   return path.reduce<string>(
     (result, segment) =>
       typeof segment === 'number'
         ? `${result}[${segment}]`
         : result
-          ? `${result}.${segment}`
-          : segment,
+          ? `${result}.${String(segment)}`
+          : String(segment),
     '',
   );
 }

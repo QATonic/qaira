@@ -1,14 +1,19 @@
 /**
- * Resource-isolated validation: the compiler runs in a worker thread with its own heap limit
+ * Resource-isolated validation: the compiler runs in a child process with its own heap limit
  * and a wall-clock deadline, so an adversarial or enormous batch (or project type graph) fails
  * validation instead of exhausting the CLI's memory or hanging the workflow.
+ *
+ * A process, not a worker thread: V8 can answer a thread's heap limit by aborting the whole
+ * process ("FATAL ERROR: LocalHeap: allocation failed", when a background thread allocates)
+ * instead of raising ERR_WORKER_OUT_OF_MEMORY, which would take the CLI down with it.
  */
+import { fork } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { Worker } from 'node:worker_threads';
 import { QairaError } from '@qaira/shared';
+import { capturedChildEnv } from '../internal/child-env.js';
 import type { GeneratedTestValidation, ValidateGeneratedTestsOptions } from './types.js';
 
 /** Defaults: well above the representative workload (about 200 MB peak RSS, a few seconds). */
@@ -45,7 +50,17 @@ type WorkerReply =
   | { ok: false; error: { code: string; message: string } };
 
 /**
- * Run validation in a worker thread under memory and time limits.
+ * How V8 reports a fatal allocation failure before it aborts. The exit status differs by
+ * platform and cause (SIGABRT, SIGTRAP, 134, 0x80000003), so the text is the reliable sign.
+ */
+const OUT_OF_MEMORY =
+  /FATAL ERROR: .*(?:allocation failed|out of memory)|Fatal process out of memory/iu;
+
+/** Enough of the worker's stderr for V8's report and its native stack. */
+const MAX_STDERR_CHARS = 64 * 1024;
+
+/**
+ * Run validation in a child process under memory and time limits.
  *
  * @param opts Validation options; the signal stays here and terminates the worker.
  * @param script The worker entry (`validationWorkerPath()`, or a test stub).
@@ -70,7 +85,7 @@ export async function validateInWorker(
     compiler: { performed: false, version: compilerVersion() },
     diagnostics: [{ code: 'qaira.validation.resource_limit', severity: 'error', message }],
   });
-  const workerData = {
+  const input = {
     cwd: opts.cwd,
     testDir: opts.testDir,
     files: opts.files.map((file) => ({ ...file })),
@@ -78,11 +93,12 @@ export async function validateInWorker(
     ...(opts.helpers !== undefined ? { helpers: [...opts.helpers] } : {}),
   };
 
-  const worker = new Worker(script, {
-    workerData,
-    resourceLimits: { maxOldGenerationSizeMb: heapMb },
-    stdout: true,
-    stderr: true,
+  // execArgv replaces the parent's Node flags, and wins over a heap size in NODE_OPTIONS.
+  const worker = fork(script, [], {
+    execArgv: [`--max-old-space-size=${heapMb}`],
+    env: capturedChildEnv(),
+    serialization: 'advanced',
+    stdio: ['ignore', 'ignore', 'pipe', 'ipc'],
   });
   return new Promise<GeneratedTestValidation>((resolve, reject) => {
     let settled = false;
@@ -91,9 +107,18 @@ export async function validateInWorker(
       settled = true;
       clearTimeout(timer);
       opts.signal?.removeEventListener('abort', onAbort);
-      void worker.terminate();
+      // SIGKILL: a synchronous compile never gets to handle a softer signal.
+      worker.kill('SIGKILL');
       outcome();
     };
+    const failed = (message: string, cause?: unknown): void =>
+      finish(() =>
+        reject(new QairaError({ code: 'qaira.validation.worker_failed', message, cause })),
+      );
+    let stderr = '';
+    worker.stderr?.setEncoding('utf8').on('data', (chunk: string) => {
+      if (stderr.length < MAX_STDERR_CHARS) stderr += chunk;
+    });
     const timer = setTimeout(() => {
       finish(() =>
         resolve(
@@ -113,33 +138,23 @@ export async function validateInWorker(
           : reject(new QairaError({ code: reply.error.code, message: reply.error.message })),
       );
     });
-    worker.on('error', (error: Error & { code?: string }) => {
-      finish(() =>
-        error.code === 'ERR_WORKER_OUT_OF_MEMORY'
-          ? resolve(
-              limited(
-                `Validation stopped: the compiler needed more than ${heapMb} MB, its memory ` +
-                  'limit. Reduce the generated batch or the project types it pulls in.',
-              ),
-            )
-          : reject(
-              new QairaError({
-                code: 'qaira.validation.worker_failed',
-                message: `Validation worker failed: ${error.message}`,
-                cause: error,
-              }),
+    worker.on('error', (error) => failed(`Validation worker failed: ${error.message}`, error));
+    // 'close', not 'exit': V8's report must have been read from stderr by then.
+    worker.on('close', (code, signal) => {
+      if (OUT_OF_MEMORY.test(stderr)) {
+        finish(() =>
+          resolve(
+            limited(
+              `Validation stopped: the compiler needed more than ${heapMb} MB, its memory ` +
+                'limit. Reduce the generated batch or the project types it pulls in.',
             ),
-      );
+          ),
+        );
+        return;
+      }
+      failed(`Validation worker exited (${signal ?? `code ${code}`}) without a report.`);
     });
-    worker.on('exit', (code) => {
-      finish(() =>
-        reject(
-          new QairaError({
-            code: 'qaira.validation.worker_failed',
-            message: `Validation worker exited (code ${code}) without a report.`,
-          }),
-        ),
-      );
-    });
+    // A worker that dies while starting closes the channel; 'close' reports why.
+    worker.send(input, () => undefined);
   });
 }

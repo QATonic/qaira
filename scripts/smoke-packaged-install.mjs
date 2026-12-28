@@ -106,14 +106,17 @@ try {
     'worker.js',
   );
   const probe = `
-    const { Worker } = require('node:worker_threads');
-    const worker = new Worker(process.argv[1], { workerData: {
+    const { fork } = require('node:child_process');
+    const worker = fork(process.argv[1], [], { execArgv: [], serialization: 'advanced' });
+    let replied = false;
+    worker.once('message', (reply) => { replied = true; console.log(JSON.stringify(reply)); });
+    worker.once('error', (error) => { console.error(error); process.exit(1); });
+    worker.once('exit', (code) => { if (!replied) { console.error('worker exited', code); process.exit(1); } });
+    worker.send({
       cwd: process.cwd(), testDir: 'tests',
       files: [{ path: 'tests/a.spec.ts', kind: 'spec',
         contents: "import { test, expect } from '@playwright/test';\\ntest('a', async ({ page }) => { await expect(page).toHaveURL('/'); });\\n" }],
-    } });
-    worker.once('message', (reply) => { console.log(JSON.stringify(reply)); worker.terminate(); });
-    worker.once('error', (error) => { console.error(error); process.exit(1); });`;
+    });`;
   const reply = JSON.parse(run(process.execPath, ['-e', probe, workerPath], projectDir));
   if (reply.ok !== true || reply.report?.profile !== 'playwright-strict-v1') {
     throw new Error(

@@ -62,6 +62,18 @@ describe('TranscriptRecorder', () => {
     expect(loaded.messages).toEqual(messages);
   });
 
+  it('loads a tool call whose undefined input JSON dropped', () => {
+    const r = TranscriptRecorder.create(root, meta, now);
+    r.sync([
+      user('go'),
+      {
+        role: 'assistant',
+        content: [{ type: 'tool_call', id: 'c', name: 'read_project', input: undefined }],
+      },
+    ]);
+    expect(loadTranscript(root, ID).messages[1]!.content[0]).toMatchObject({ id: 'c' });
+  });
+
   it('starts over after /clear and appends a resume to the same file', () => {
     const r = TranscriptRecorder.create(root, meta, now);
     r.sync([user('old'), assistant('old answer')]);

@@ -515,7 +515,7 @@ describe('runConfig edit (real editor process)', () => {
         editor: editorThatWrites('version: 1\nmode: WRONG\n'),
       });
       expect(r.exitCode).toBe(ExitCode.USER_ERROR);
-      expect(r.error?.message).toMatch(/mode: Invalid enum value/);
+      expect(r.error?.message).toMatch(/mode: Invalid option/);
       expect(r.error?.message).not.toMatch(/"code":/);
       expect(readFileSync(configPath, 'utf-8')).toBe(before);
       expect(readFileSync(path.join(tmpDir, '.qaira', 'config.edit.yaml'), 'utf-8')).toContain(

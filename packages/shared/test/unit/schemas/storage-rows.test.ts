@@ -88,6 +88,10 @@ describe('TestResultRow', () => {
 });
 
 describe('ConfigRow', () => {
+  it('accepts a row whose undefined value JSON dropped (zod 4 would require the key)', () => {
+    expect(ConfigRow.parse({ key: 'k', updatedAt: 'now' }).value).toBeUndefined();
+  });
+
   it('accepts string, number, object values', () => {
     expect(ConfigRow.parse({ key: 'mode', value: 'TRUST', updatedAt: 'now' }).value).toBe('TRUST');
     expect(ConfigRow.parse({ key: 'k', value: 42, updatedAt: 'now' }).value).toBe(42);

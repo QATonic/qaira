@@ -11,7 +11,7 @@ export default defineConfig({
     // and never pulled into the main runtime bundle — keeps `qaira test` cold
     // start under budget when xray isn't used.
     'xray/index': 'src/xray/index.ts',
-    // The validation worker runs the compiler in a worker thread under memory and
+    // The validation worker runs the compiler in a child process under memory and
     // time limits; validationWorkerPath() finds it at dist/validation/worker.js.
     'validation/worker': 'src/validation/worker.ts',
   },

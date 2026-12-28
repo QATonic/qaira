@@ -27,7 +27,7 @@ Then from this directory:
 
 ```bash
 vhs 60-second.tape          # → 60-second.gif
-vhs 3-min.tape              # → 3-min.gif
+vhs 3-min.tape              # → 3-min.gif + 3-min.mp4
 vhs 5-min.tape              # → 5-min.gif + 5-min.mp4
 ```
 
@@ -42,19 +42,20 @@ The tapes assume:
 
 ## Re-recording on each release
 
-The 60-second hero GIF is auto-recorded on every `v*` tag push by
-`.github/workflows/release.yml` and attached to the GitHub Release
-artifacts. The CI runner has `ttyd` + `ffmpeg` apt-installed and
-fetches a pinned VHS binary, so the record step is reproducible
-without local tooling.
+`.github/workflows/demo.yml` records the 60-second hero GIF. `release.yml` calls it on every
+`v*` tag push and attaches the GIF to the GitHub Release; a failed recording never blocks the
+release. The same workflow validates all three tapes and records the GIF on pull requests that
+touch `docs/demos/`, and keeps the result as the `demo-gif` artifact, so a broken tape is found
+before a release.
 
 The 3-min and 5-min tapes are recorded on demand by the maintainer
 (they need a real `ANTHROPIC_API_KEY` and ~$0.10 of LLM spend, so
 they're not in the per-release loop). To record manually:
 
 ```bash
-vhs docs/demos/3-min.tape    # → docs/demos/3-min.gif + 3-min.mp4
-vhs docs/demos/5-min.tape    # → docs/demos/5-min.gif + 5-min.mp4
+cd docs/demos
+vhs 3-min.tape    # → 3-min.gif + 3-min.mp4
+vhs 5-min.tape    # → 5-min.gif + 5-min.mp4
 ```
 
 The `.tape` files are the source of truth. Re-record on every

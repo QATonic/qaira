@@ -20,7 +20,8 @@ export const ReviewRecord = z.object({
   /** gates.id for a gate, the fix workflow id for a heal, visual_diffs.id for a visual diff. */
   subjectId: z.string(),
   summary: z.string(),
-  proposal: z.unknown(),
+  // Optional: JSON drops an undefined value, and a stored record must still load.
+  proposal: z.unknown().optional(),
   proposalHash: z.string().regex(/^[0-9a-f]{64}$/u),
   status: ReviewStatus,
   decidedBy: z.string().nullable(),

@@ -1,0 +1,66 @@
+# Records the 60-second demo GIF from docs/demos/60-second.tape and checks that all
+# demo tapes parse. Called by release.yml, which attaches the GIF to the release, and run
+# on pull requests that touch the demos so a broken tape is found before then.
+# The 3-min and 5-min tapes need a real API key, so they are only validated here.
+name: demo
+
+on:
+  workflow_call:
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'docs/demos/**'
+      - '.github/workflows/demo.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  record:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.26.2
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'pnpm'
+
+      - run: pnpm install --frozen-lockfile
+
+      - run: pnpm build
+
+      - name: Install VHS (with ttyd, ffmpeg)
+        # Release file names carry the version (vhs_<v>_Linux_x86_64.tar.gz), so there is
+        # no stable "latest" URL. Pinned for repeatability.
+        env:
+          VHS_VERSION: 0.12.1
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ttyd ffmpeg
+          curl -fsSL "https://github.com/charmbracelet/vhs/releases/download/v${VHS_VERSION}/vhs_${VHS_VERSION}_Linux_x86_64.tar.gz" \
+            | tar -xz -C "$RUNNER_TEMP"
+          sudo mv "$RUNNER_TEMP"/vhs*/vhs /usr/local/bin/
+
+      - name: Validate every tape
+        working-directory: docs/demos
+        run: vhs validate 60-second.tape 3-min.tape 5-min.tape
+
+      - name: Record the 60-second GIF
+        working-directory: docs/demos
+        env:
+          # The runner's Ubuntu blocks the browser sandbox VHS would use.
+          VHS_NO_SANDBOX: 'true'
+        run: vhs 60-second.tape
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: demo-gif
+          path: docs/demos/60-second.gif
+          if-no-files-found: error

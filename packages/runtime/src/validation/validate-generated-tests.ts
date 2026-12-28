@@ -16,9 +16,9 @@ import type {
 } from './types.js';
 
 /**
- * Validate a proposed batch with the compiler in a worker thread under memory and time limits
+ * Validate a proposed batch with the compiler in a child process under memory and time limits
  * (see `validateGeneratedTestsInProcess` for the profile). A limit that stops the compiler
- * fails the report with `qaira.validation.resource_limit`; cancellation terminates the worker.
+ * fails the report with `qaira.validation.resource_limit`; cancellation kills the worker.
  * Without a built worker (running from source) validation runs in-process.
  * @param opts Consumer root, allowed test directory, proposed files and optional cancellation.
  * @returns Syntax, semantic and static-policy findings with one-based locations.

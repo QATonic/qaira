@@ -11,6 +11,27 @@ between minor versions; see the
 Qaira continues the project formerly named QAIOS. Its release history up to QAIOS 0.6.1 is
 kept, unchanged, in [docs/history/qaios-changelog.md](docs/history/qaios-changelog.md).
 
+## [Unreleased]
+
+### Security
+
+- **zod is updated to version 4**, which fixes the one advisory 0.3.1 still had
+  (GHSA-mrhx-c7xc-m3w5): installing Qaira no longer reports known vulnerabilities. The `openai`
+  SDK moves to version 6, the first major version that works with zod 4.
+
+### Changed
+
+- Messages for an invalid configuration value are worded a little differently, because they come
+  from zod. Every default stays the same, and so does what is accepted, except whole
+  numbers too large to be exact (beyond 2^53).
+
+### Fixed
+
+- **Running out of memory while checking generated tests no longer ends Qaira.** The compiler now
+  runs in its own process instead of a thread. Before, Node could abort all of Qaira when a batch
+  or a project's types exceeded the memory limit, instead of reporting
+  `qaira.validation.resource_limit`.
+
 ## [0.3.1] — 2026-12-28
 
 ### Security

@@ -36,14 +36,14 @@ describe('qaira config set with a negative value', () => {
   it('passes -5 to schema validation, which rejects it with its normal error', () => {
     const r = runCli(['config', 'set', 'llm.maxLlmCallsPerWorkflow', '-5']);
     expect(r.out).not.toContain('unknown option');
-    expect(r.out).toContain('Number must be greater than 0');
+    expect(r.out).toContain('expected number to be >0');
     expect(r.status).toBe(1);
     expect(readFileSync(configPath, 'utf8')).toBe('version: 1\n');
   });
 
   it('also works with -- and with a decimal, and keeps global flags after the value', () => {
     expect(runCli(['config', 'set', 'llm.maxLlmCallsPerWorkflow', '--', '-5']).out).toContain(
-      'Number must be greater than 0',
+      'expected number to be >0',
     );
     expect(runCli(['config', 'set', 'visual.diffThresholdPercent', '-0.5']).out).not.toContain(
       'unknown option',

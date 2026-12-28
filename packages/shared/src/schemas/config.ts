@@ -4,6 +4,8 @@ import { Mode } from './workflow.js';
 /** Configuration contract version; evolves independently from the package version. */
 export const QAIRA_CONFIG_VERSION = 1 as const;
 
+// Sections use `.prefault({})`, not `.default({})`: zod 4 returns a default as it is, so
+// `.default({})` would yield an empty section instead of one filled with its own defaults.
 export const QairaConfig = z.object({
   version: z
     .literal(QAIRA_CONFIG_VERSION)
@@ -11,7 +13,7 @@ export const QairaConfig = z.object({
   mode: Mode.default('LITE').describe('Gate policy: LITE, FULL, or TRUST.'),
   // The application under test. `baseUrl` is read by run / snapshot / fix /
   // test (CLI `--base-url` overrides it per run). OPTIONAL, not defaulted — a
-  // `.default({})` would make `qaira init` serialize an empty `app: {}` stub
+  // `.prefault({})` would make `qaira init` serialize an empty `app: {}` stub
   // into every config, and a user later hand-adding an `app:` block would then
   // hit a duplicate-key YAML error. Callers use `config?.app?.baseUrl`.
   app: z
@@ -59,7 +61,7 @@ export const QairaConfig = z.object({
           tier2: z.string().default('claude-sonnet-5-5'),
           tier3: z.string().default('claude-sonnet-5-5'),
         })
-        .default({})
+        .prefault({})
         .describe(
           'Accepted for compatibility but ignored: per-tier routing is not implemented. Use llm.model.',
         ),
@@ -81,7 +83,7 @@ export const QairaConfig = z.object({
         .default(100)
         .describe('Hard per-workflow cost cap in USD cents; 100 means $1.00.'),
     })
-    .default({}),
+    .prefault({}),
   testing: z
     .object({
       framework: z.literal('playwright').default('playwright'),
@@ -162,7 +164,7 @@ export const QairaConfig = z.object({
           'Project-relative path of a Playwright storage state (cookies and local storage) that grounding loads, so pages behind sign-in can be captured.',
         ),
     })
-    .default({}),
+    .prefault({}),
   visual: z
     .object({
       viewports: z
@@ -181,19 +183,19 @@ export const QairaConfig = z.object({
       diffThresholdPercent: z.number().nonnegative().default(0.1),
       autoApprovePercentile: z.number().min(0).max(1).default(0.85),
     })
-    .default({}),
+    .prefault({}),
   gates: z
     .object({
       timeouts: z
         .object({
           reviewMs: z.number().int().default(300000), // 5 min
         })
-        .default({}),
+        .prefault({}),
       // What the runtime does when a gate's timer expires (or when --non-interactive
       // is set and a gate would otherwise prompt). See Architecture §9.4.
       autoExpireOnTimeout: z.enum(['abort', 'auto_approve', 'auto_reject']).default('abort'),
     })
-    .default({}),
+    .prefault({}),
   // Qaira 0.2 agent sessions (`qaira`, `qaira -p`): budgets enforced before
   // every model call. Spend of workflows the agent starts counts too.
   agent: z
@@ -218,7 +220,7 @@ export const QairaConfig = z.object({
         .default(40)
         .describe('Most model calls for one user message.'),
     })
-    .default({}),
+    .prefault({}),
   defects: z
     .object({
       target: z.enum(['github', 'jira', 'stdout']).default('stdout'),
@@ -234,7 +236,7 @@ export const QairaConfig = z.object({
           'Re-run a failing test before filing its defect to GitHub or Jira; file only when it fails again the same way. false files without reproduction.',
         ),
     })
-    .default({}),
+    .prefault({}),
   // No `telemetry` setting: Qaira sends no telemetry, so a config option for it
   // only contradicted that (defect 9f). Older configs' blocks are reported as
   // removed by the resolver and deleted by `qaira config migrate --write`.
@@ -258,11 +260,11 @@ export const QairaConfig = z.object({
           keyId: z.string().min(1).optional(),
         })
         .strict()
-        .default({}),
+        .prefault({}),
     })
-    .default({}),
+    .prefault({}),
   // Network capture + API-divergence (`qaira run --xray`, `qaira explore`).
-  // Safe to `.default({})`: every field has a defaulted scalar/array (no
+  // Safe to `.prefault({})`: every field has a defaulted scalar/array (no
   // optional probe like `app`), so `qaira init` serializes a complete block,
   // not a stub. `enabled: false` keeps capture opt-in for v0.4 — the `--xray`
   // flag turns it on per-run regardless. See Qaira xray spec §9.
@@ -287,6 +289,6 @@ export const QairaConfig = z.object({
       // Raw rows retained per (test, browser) beyond baselines; older pruned.
       retainRuns: z.number().int().positive().default(10),
     })
-    .default({}),
+    .prefault({}),
 });
 export type QairaConfig = z.infer<typeof QairaConfig>;

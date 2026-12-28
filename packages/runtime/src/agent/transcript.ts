@@ -37,7 +37,13 @@ export interface SessionMeta {
 
 const partSchema = z.union([
   z.object({ type: z.literal('text'), text: z.string() }),
-  z.object({ type: z.literal('tool_call'), id: z.string(), name: z.string(), input: z.unknown() }),
+  // `input` is optional: JSON drops an undefined one, and a saved session must still load.
+  z.object({
+    type: z.literal('tool_call'),
+    id: z.string(),
+    name: z.string(),
+    input: z.unknown().optional(),
+  }),
   z.object({
     type: z.literal('tool_result'),
     toolCallId: z.string(),

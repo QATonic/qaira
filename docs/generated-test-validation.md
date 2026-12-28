@@ -64,21 +64,23 @@ The 500 MB absolute budget and 30%/50% relative rules are unchanged.
 
 ### Resource isolation
 
-`validateGeneratedTests` runs the compiler in a `worker_threads` worker (the built
+`validateGeneratedTests` runs the compiler in a child process (the built
 `dist/validation/worker.js`, its own bundle entry, so loading it never starts the CLI) with a
-heap limit (`resourceLimits.maxOldGenerationSizeMb`, default 1024 MB) and a wall-clock limit
-(default 120 s); callers may pass `limits`. A batch or project type graph that exceeds either
-fails validation with `qaira.validation.resource_limit` and `compiler.performed: false`, which
-healing treats as fail-closed; it never exhausts the CLI's memory or hangs the workflow.
-Cancellation terminates the worker, so a long synchronous compile stops at once instead of at
-the next compiler checkpoint. Only the validation options (no signal) cross to the worker.
-Running from source with no built worker (unit tests), validation runs in-process.
+heap limit (`--max-old-space-size`, default 1024 MB) and a wall-clock limit (default 120 s);
+callers may pass `limits`. A batch or project type graph that exceeds either fails validation
+with `qaira.validation.resource_limit` and `compiler.performed: false`, which healing treats as
+fail-closed; it never exhausts the CLI's memory or hangs the workflow. Cancellation kills the
+process, so a long synchronous compile stops at once instead of at the next compiler checkpoint.
+Only the validation options (no signal) cross to it, and its environment leaves out Qaira's own
+credentials. Running from source with no built worker (unit tests), validation runs in-process.
 
-The worker costs a second TypeScript load (about 26 MB) and its own heap while it runs. On
-the seeded compiler workload (Windows, Node 24.21) peak RSS measured 297–301 MB, against
-277–281 MB for v0.6.0 on the same machine, inside the 500 MB budget. That machine's stored
-win32/Node 24 compiler baseline (175.82 MB, Node 24.15) is already exceeded by v0.6.0 itself;
-CI gates Linux/Node 22, where only the absolute budget applies to this workload.
+It is a process rather than a worker thread because V8 can answer a thread's heap limit by
+aborting the whole process, which would end the CLI without a report. That happened in a Windows
+CI run of 0.3.1.
+
+The memory budget covers both processes: the performance gate adds the compiler process's peak to
+the CLI's. On the seeded compiler workload (Windows) the sum measured 275 MB on Node 22.24 and
+339 MB on Node 26.13, inside the 500 MB budget.
 
 ## Initial static policies
 

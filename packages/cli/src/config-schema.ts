@@ -1,8 +1,7 @@
-import { zodToJsonSchema } from 'zod-to-json-schema';
-import { QAIRA_CONFIG_VERSION, QairaConfig } from '@qaira/shared';
+import { QAIRA_CONFIG_VERSION, QairaConfig, zodToDraft7 } from '@qaira/shared';
 
 /** Offline editor schemas generated from the runtime configuration contract. */
-export type ConfigJsonSchema = ReturnType<typeof zodToJsonSchema> & {
+export type ConfigJsonSchema = Record<string, unknown> & {
   $id: string;
   title: string;
   description: string;
@@ -19,17 +18,16 @@ export const CONFIG_SCHEMA_COMMENT = `# yaml-language-server: $schema=./${CONFIG
  * @returns Schemas keyed by the filenames shipped in dist/schemas and written by init.
  */
 export function createConfigJsonSchemas(): Record<string, ConfigJsonSchema> {
-  const options = { target: 'jsonSchema7', $refStrategy: 'none' } as const;
   return {
     [CONFIG_SCHEMA_FILE]: {
-      ...zodToJsonSchema(QairaConfig, options),
+      ...zodToDraft7(QairaConfig),
       $id: `urn:qaira:config:${QAIRA_CONFIG_VERSION}`,
       title: `Qaira repository configuration v${QAIRA_CONFIG_VERSION}`,
       description:
         'Repository configuration. Defaults are applied at runtime; store environment variable names, never secrets. Use qaira config validate for layered and semantic diagnostics.',
     },
     [CONFIG_LAYER_SCHEMA_FILE]: {
-      ...zodToJsonSchema(QairaConfig.partial(), options),
+      ...zodToDraft7(QairaConfig.partial()),
       $id: `urn:qaira:config-layer:${QAIRA_CONFIG_VERSION}`,
       title: `Qaira configuration layer v${QAIRA_CONFIG_VERSION}`,
       description:

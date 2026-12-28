@@ -1,13 +1,20 @@
 #!/usr/bin/env node
 
+import { fork } from 'node:child_process';
 import { performance } from 'node:perf_hooks';
 import { createHash } from 'node:crypto';
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { budgets, compilerWorkload, summarizeLatencySamples } from './lib/performance-policy.mjs';
-import { AuditLogger, Orchestrator, Storage } from '../packages/runtime/dist/index.js';
+import {
+  AuditLogger,
+  Orchestrator,
+  Storage,
+  VALIDATION_LIMITS,
+} from '../packages/runtime/dist/index.js';
 import {
   MockLlmClient,
   installPlaywrightTypeFixture,
@@ -24,6 +31,29 @@ const SEED = 'qaira-perf-v1';
 function median(values) {
   const sorted = [...values].sort((a, b) => a - b);
   return sorted[Math.floor(sorted.length / 2)];
+}
+
+/**
+ * Peak memory of the compiler process for this batch. Validation runs there, so this process's
+ * own peak misses it; the same worker runs the same batch again and reports its peak.
+ */
+function compilerPeakRssMb(input) {
+  const script = fileURLToPath(
+    new URL('../packages/runtime/dist/validation/worker.js', import.meta.url),
+  );
+  return new Promise((resolve, reject) => {
+    const worker = fork(script, [], {
+      execArgv: [`--max-old-space-size=${VALIDATION_LIMITS.heapMb}`],
+      serialization: 'advanced',
+    });
+    worker.once('error', reject);
+    worker.once('exit', (code) => reject(new Error(`compiler worker exited (${code}), no reply`)));
+    worker.once('message', (reply) => {
+      if (reply.ok && reply.report.status === 'passed') resolve(reply.peakRssKb / 1024);
+      else reject(new Error(`compiler memory sample failed: ${JSON.stringify(reply)}`));
+    });
+    worker.send(input);
+  });
 }
 
 function auditInput(index, workflowId = 'perf-audit-workflow') {
@@ -193,6 +223,12 @@ async function runWorkflowBenchmark() {
     }
 
     const memory = process.memoryUsage();
+    const cliPeakRssMb = process.resourceUsage().maxRSS / 1024;
+    const compilerPeak = await compilerPeakRssMb({
+      cwd,
+      testDir: 'tests',
+      files: [{ kind: 'spec', path: 'tests/seeded.spec.ts', contents: generatedSpec }],
+    });
     return {
       id: compilerWorkload.id,
       seed: SEED,
@@ -207,7 +243,10 @@ async function runWorkflowBenchmark() {
       generatedBytes: Buffer.byteLength(generatedSpec),
       auditEntries: verification.totalChecked,
       rssMb: memory.rss / 1024 / 1024,
-      peakRssMb: process.resourceUsage().maxRSS / 1024,
+      cliPeakRssMb,
+      compilerPeakRssMb: compilerPeak,
+      // Both processes are alive during validation: the sum is the workflow's upper bound.
+      peakRssMb: cliPeakRssMb + compilerPeak,
     };
   } finally {
     storage.close();
