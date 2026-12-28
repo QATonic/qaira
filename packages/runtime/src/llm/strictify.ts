@@ -1,5 +1,5 @@
 /**
- * Conform a JSON Schema (as produced by `zod-to-json-schema`) to the subset
+ * Conform a JSON Schema (as produced by `zodToDraft7`) to the subset
  * OpenAI accepts for **strict** function calling (`strict: true`).
  *
  * OpenAI's structured-outputs / strict-tools mode guarantees the model's

@@ -2,7 +2,7 @@ import { existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import path from 'node:path';
 import { parse as yamlParse, stringify as yamlStringify } from 'yaml';
-import type { z } from 'zod';
+import { z } from 'zod';
 import {
   defaultModelFor,
   type ConfigDiagnostic,
@@ -260,7 +260,7 @@ function validateKeyPath(key: string): string | null {
   const segments = key.split('.');
   // Descend through nested z.object shapes. We unwrap ZodDefault/ZodOptional
   // wrappers to reach the inner object at each level.
-  let shape: Record<string, z.ZodTypeAny> | null = QairaConfig.shape;
+  let shape: z.ZodRawShape | null = QairaConfig.shape;
   for (let i = 0; i < segments.length; i++) {
     const seg = segments[i]!;
     if (shape === null || !(seg in shape)) {
@@ -293,7 +293,7 @@ function editDistance(a: string, b: string): number {
  */
 function suggestKey(key: string): string | null {
   const segments = key.split('.');
-  let shape: Record<string, z.ZodTypeAny> | null = QairaConfig.shape;
+  let shape: z.ZodRawShape | null = QairaConfig.shape;
   for (let i = 0; i < segments.length && shape !== null; i++) {
     const seg = segments[i]!;
     if (seg in shape) {
@@ -317,22 +317,18 @@ function didYouMean(key: string): string {
   return suggestion !== null ? ` Did you mean "${suggestion}"?` : '';
 }
 
-/** Unwrap ZodDefault/ZodOptional/ZodNullable to the inner ZodObject's shape, or null. */
-function innerObjectShape(schema: z.ZodTypeAny): Record<string, z.ZodTypeAny> | null {
-  let s: z.ZodTypeAny = schema;
-  // Peel wrapper types until we hit a ZodObject (or give up).
-  for (let guard = 0; guard < 10; guard++) {
-    const def = (s as { _def?: { typeName?: string; innerType?: z.ZodTypeAny } })._def;
-    if (def?.typeName === 'ZodObject') {
-      return (s as unknown as z.ZodObject<z.ZodRawShape>).shape;
-    }
-    if (def?.innerType !== undefined) {
-      s = def.innerType;
-      continue;
-    }
-    return null;
+/** The shape of the object inside default, prefault, optional and nullable wrappers, or null. */
+function innerObjectShape(schema: z.core.$ZodType): z.ZodRawShape | null {
+  let inner = schema;
+  while (
+    inner instanceof z.ZodDefault ||
+    inner instanceof z.ZodPrefault ||
+    inner instanceof z.ZodOptional ||
+    inner instanceof z.ZodNullable
+  ) {
+    inner = inner.unwrap();
   }
-  return null;
+  return inner instanceof z.ZodObject ? (inner.shape as z.ZodRawShape) : null;
 }
 
 function writeKey(obj: Record<string, unknown>, key: string, value: unknown): void {

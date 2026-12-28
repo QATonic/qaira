@@ -39,13 +39,13 @@ export const TestResultRow = z.object({
   // or not captured. Optional for back-compat with pre-0002 reads.
   errorStack: z.string().nullable().default(null),
   // Output of classify.result skill, stored as JSON. Null until classified.
-  classification: z.unknown().nullable(),
+  classification: z.unknown().nullable().optional(),
 });
 export type TestResultRow = z.infer<typeof TestResultRow>;
 
 export const ConfigRow = z.object({
   key: z.string(),
-  value: z.unknown(), // serialized to value_json
+  value: z.unknown().optional(), // serialized to value_json
   updatedAt: z.string(),
 });
 export type ConfigRow = z.infer<typeof ConfigRow>;

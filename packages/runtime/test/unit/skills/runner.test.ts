@@ -605,9 +605,8 @@ describe('SkillRunner — request composition', () => {
     }
   });
 
-  it('produces a non-trivial JSON Schema for the submit tool from a v3-shape Zod schema', async () => {
-    // A schema imported from @qaira/shared — confirms the v3-shape path
-    // through zod-to-json-schema works end-to-end.
+  it('produces a non-trivial JSON Schema for the submit tool from a shared Zod schema', async () => {
+    // A schema imported from @qaira/shared: confirms conversion works across packages.
     const RealSkill: Skill<{ x: string }, { y: number }> = {
       id: 'real',
       phase: 'DESIGN',

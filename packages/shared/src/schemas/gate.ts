@@ -35,6 +35,7 @@ export const Gate = z.object({
 export type Gate = z.infer<typeof Gate>;
 
 export const GatePolicy = z.object({
-  byMode: z.record(Mode, z.record(RiskLevel, GateAction)),
+  // Partial: a policy may leave out modes and risk levels.
+  byMode: z.partialRecord(Mode, z.partialRecord(RiskLevel, GateAction)),
 });
 export type GatePolicy = z.infer<typeof GatePolicy>;

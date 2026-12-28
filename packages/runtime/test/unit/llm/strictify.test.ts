@@ -1,15 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
-import { zodToJsonSchema } from 'zod-to-json-schema';
+import { zodToDraft7 } from '@qaira/shared';
 import {
   anthropicStrictify,
   openaiFunctionSchema,
   openaiStrictify,
 } from '../../../src/llm/strictify.js';
 
-/** Convenience: a Zod schema → its zod-to-json-schema → strictified form. */
-function strictifyZod(schema: z.ZodTypeAny): Record<string, unknown> {
-  return openaiStrictify(zodToJsonSchema(schema, { target: 'jsonSchema7' }));
+/** Convenience: a Zod schema → its JSON Schema → strictified form. */
+function strictifyZod(schema: z.ZodType): Record<string, unknown> {
+  return openaiStrictify(zodToDraft7(schema));
 }
 
 describe('openaiStrictify', () => {
@@ -110,7 +110,7 @@ describe('openaiStrictify', () => {
   });
 
   it('inlines an internal $ref (OpenAI rejects nested refs)', () => {
-    // Mirrors zod-to-json-schema reusing an enum: a nested $ref pointing at
+    // A reused enum, as an MCP server or older converter may write it: a nested $ref pointing at
     // another property's definition.
     const out = openaiStrictify({
       type: 'object',
@@ -147,7 +147,7 @@ describe('openaiStrictify', () => {
 // `headers` record became an object without `properties` under strict mode.
 describe('openaiFunctionSchema', () => {
   it('keeps strict mode for a schema strict mode can express', () => {
-    const json = zodToJsonSchema(z.object({ path: z.string(), limit: z.number().optional() }));
+    const json = zodToDraft7(z.object({ path: z.string(), limit: z.number().optional() }));
     const out = openaiFunctionSchema(json);
     expect(out.strict).toBe(true);
     expect(out.parameters).toEqual(openaiStrictify(json));
@@ -155,7 +155,7 @@ describe('openaiFunctionSchema', () => {
 
   it('sends a schema with a free-form map non-strict, refs inlined', () => {
     const shared = z.enum(['GET', 'HEAD']);
-    const json = zodToJsonSchema(
+    const json = zodToDraft7(
       z.object({
         target: z.string(),
         method: shared,
@@ -174,7 +174,7 @@ describe('openaiFunctionSchema', () => {
   });
 
   it('finds a map nested inside an optional field', () => {
-    const json = zodToJsonSchema(
+    const json = zodToDraft7(
       z.object({ name: z.string(), args: z.record(z.string(), z.unknown()).optional() }),
     );
     expect(openaiFunctionSchema(json).strict).toBe(false);

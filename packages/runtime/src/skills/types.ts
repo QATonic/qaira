@@ -4,8 +4,7 @@ import type { LlmClientLike, LlmImage, LlmUsage } from '../llm/types.js';
 import type { ProjectMemory } from '../memory/parse.js';
 
 /**
- * Minimal structural interface satisfied by any Zod schema (v3 or v4
- * internal shape — see schema-mock.ts docstring for why this matters).
+ * Minimal structural interface satisfied by any Zod schema.
  * The skill runner needs only `.parse(value)` to validate; the JSON-Schema
  * converter takes the raw schema object via a permissive cast.
  *

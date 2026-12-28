@@ -1,7 +1,7 @@
 /**
  * A tool definition passed to the LLM. Mirrors Anthropic's tool-use schema.
  * `input_schema` is JSON Schema (we generate it from a Zod schema upstream
- * via zod-to-json-schema in the SkillRunner — W2-T3).
+ * via zodToDraft7 in the SkillRunner — W2-T3).
  */
 export interface ToolDef {
   name: string;

@@ -1,7 +1,6 @@
 import { createHash } from 'node:crypto';
-import { ZodError } from 'zod';
-import { zodToJsonSchema } from 'zod-to-json-schema';
-import { LlmError } from '@qaira/shared';
+import { ZodError, type z } from 'zod';
+import { LlmError, zodToDraft7 } from '@qaira/shared';
 import type { ModelMeta, SchemaLike, Skill, SkillContext, SkillRunResult } from './types.js';
 import { SkillError } from './errors.js';
 import { readMsSetting } from '../config/env.js';
@@ -168,38 +167,11 @@ function llmTimeoutError(
 }
 
 /**
- * Convert a Zod schema to a JSON Schema object suitable for an Anthropic
- * tool definition. Zod 3.25 ships dual internal shapes (see schema-mock
- * docstring), and the two converters cover non-overlapping cases:
- *   - `zod-to-json-schema` package handles legacy v3-shape (what
- *     @qaira/shared compiles to)
- *   - The built-in `schema.toJSONSchema()` method handles v4-shape (fresh
- *     `z.object(...)` from the test process)
- * Try v4-built-in first; fall back to the package; if the package returns
- * a near-empty result, accept it (the model loses structure hints but the
- * runtime still validates with Zod after the response).
+ * The JSON Schema of a skill's output or a tool's input, for the model's tool definition.
+ * @param schema A Zod schema; `SchemaLike` is the part of it the runner itself needs.
  */
 export function schemaToJsonSchema(schema: SchemaLike<unknown>): Record<string, unknown> {
-  // Probe for the v4-builtin method without `any`. `unknown` plus the
-  // `in`-narrowing keeps the duck-type honest.
-  const probe = schema as { toJSONSchema?: unknown };
-  if (typeof probe.toJSONSchema === 'function') {
-    try {
-      const out = probe.toJSONSchema.call(schema) as Record<string, unknown>;
-      // Built-in result is a complete JSON Schema; accept it.
-      if (out && typeof out === 'object' && Object.keys(out).length > 1) return out;
-    } catch {
-      /* fall through to the package */
-    }
-  }
-  // zod-to-json-schema's parameter type is the structural ZodSchema —
-  // wider than our SchemaLike<unknown> minimal interface. The cast
-  // travels through `unknown` rather than `any` so we don't silently
-  // accept arbitrary inputs at the type level.
-  return zodToJsonSchema(schema as unknown as Parameters<typeof zodToJsonSchema>[0]) as Record<
-    string,
-    unknown
-  >;
+  return zodToDraft7(schema as z.ZodType);
 }
 
 /**
