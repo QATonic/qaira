@@ -1,0 +1,15 @@
+{
+  "classification": {
+    "category": "locator_broken",
+    "confidence": 0.91,
+    "reasoning": "The error explicitly states the locator resolved to 0 elements waiting for getByTestId('signup-submit'). Three consecutive prior runs passed (r7-r9), so the test logic and DOM contract were stable until a recent change. No timing/race language; no environmental signals (network, browser launch). Specific selector failure points squarely at locator drift.",
+    "suggestedAction": "heal_locator",
+    "signals": [
+      "Error literally says \"locator resolved to 0 elements\"",
+      "TestId-based locator that worked in r7, r8, r9 — recent UI change implied",
+      "No environmental error signatures (network/DB/browser)",
+      "Failure isolated to one selector, not a cascade across the suite"
+    ]
+  },
+  "selfReportedConfidence": 0.91
+}

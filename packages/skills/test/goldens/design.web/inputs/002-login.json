@@ -1,0 +1,51 @@
+{
+  "featureName": "email-password-login",
+  "requirements": [
+    {
+      "id": "R1",
+      "description": "Registered user can log in with email and password",
+      "type": "functional",
+      "category": "auth",
+      "priority": "P0",
+      "acceptanceCriteria": [
+        "Given a user with a valid account, When they enter correct credentials and submit, Then they land on the authenticated landing page"
+      ],
+      "sourceText": "user can log in"
+    },
+    {
+      "id": "R2",
+      "description": "Repeated failed login attempts are rate-limited",
+      "type": "non_functional",
+      "category": "security",
+      "priority": "P0",
+      "acceptanceCriteria": [
+        "Given a user has failed login 5 times in 10 minutes, When they attempt again, Then they see a rate-limit message and the form is disabled for the lockout window"
+      ],
+      "sourceText": "rate-limit failed logins"
+    }
+  ],
+  "riskScore": {
+    "perRequirement": [
+      {
+        "requirementId": "R1",
+        "level": "HIGH",
+        "factors": ["auth_or_authz", "ux_visible"],
+        "rationale": "Login is the primary entry point to authenticated state; failure has user-trust impact."
+      },
+      {
+        "requirementId": "R2",
+        "level": "HIGH",
+        "factors": ["auth_or_authz", "concurrent_access"],
+        "rationale": "Rate limiting is a critical defense against credential stuffing."
+      }
+    ],
+    "overallLevel": "HIGH",
+    "overallRationale": "Two HIGH auth requirements with compounding security implications.",
+    "selfReportedConfidence": 0.88
+  },
+  "appContext": {
+    "baseUrl": "https://app.example.com",
+    "knownSelectors": [],
+    "locatorPreference": ["data-testid", "role", "text"]
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "fix": {
+    "oldLocator": "page.getByTestId('avatar-upload-button')",
+    "newLocator": "page.getByTestId('avatar-upload-button')",
+    "fixKind": "no_fix_found",
+    "confidence": 0.42,
+    "reasoning": "The page no longer contains any upload control or avatar UI at all — only a heading and a paragraph noting the feature is temporarily disabled. There is no plausible replacement selector in the DOM (no buttons, no input[type=file], no role=button anywhere). This is not a locator drift; it's a feature-flag / removed-feature situation. The right action is to skip the test or wait for the feature to come back, not patch the locator.",
+    "candidatesConsidered": []
+  },
+  "patchPreview": "(no patch — fixKind=no_fix_found)",
+  "applyRecommendation": "do_not_apply",
+  "selfReportedConfidence": 0.42
+}

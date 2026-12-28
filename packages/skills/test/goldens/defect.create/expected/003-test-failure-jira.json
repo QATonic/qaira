@@ -1,0 +1,13 @@
+{
+  "defect": {
+    "title": "[CRITICAL] POST /users 500s on malformed email instead of returning 422",
+    "body": "## Summary\nA malformed email value (not-an-email) on POST /api/v1/users causes the service to return 500 Internal Server Error with no body. The expected behaviour is a 422 with a structured field error pointing at `email`. This is a regression — schema validation should run BEFORE any code that assumes a parseable address.\n\n## Steps to Reproduce\n1. POST /api/v1/users with X-API-Key: <key>\n2. Body: { email: 'not-an-email', password: 'ValidPwd1!' }\n\n## Expected Behavior\nStatus 422 with response.body.errors[0].path = 'email'\n\n## Actual Behavior\nStatus 500 with no body — server crashed processing the malformed email\n\n## Environment\n(no environment data captured)\n\n## Severity\ncritical — public API endpoint can be crashed by an unauthenticated-shaped payload, producing 500s and missing structured error responses. Risks downstream client retries.\n\n## Traceability\n- Workflow: 01HMR0DEFECTSAMPLEWORKFLOW3\n- Test: tests/api/users.api.spec.ts · S3: POST /users with malformed email returns 422\n- Scenario: S3\n- Requirements: R2\n\n## Attachments\n- .qaira/runs/01HMR0DEFECTSAMPLEWORKFLOW3/api/users-create-failure.json\n",
+    "labels": ["qaira", "auto-filed", "severity:critical", "api", "regression"],
+    "severity": "critical"
+  },
+  "filed": {
+    "target": "jira",
+    "success": true
+  },
+  "selfReportedConfidence": 0.9
+}

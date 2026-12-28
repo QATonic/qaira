@@ -1,0 +1,34 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "description": "Feature insufficiently specified — placeholder pending clarification",
+      "type": "functional",
+      "category": "other",
+      "priority": "P3",
+      "acceptanceCriteria": [
+        "Given a clarified specification, When the actual feature is described, Then this placeholder is replaced with concrete requirements"
+      ],
+      "sourceText": "make it better"
+    }
+  ],
+  "ambiguities": [
+    {
+      "id": "A1",
+      "type": "ambiguous_term",
+      "description": "The term \"better\" is undefined — no concrete attribute, behavior, or metric to test against.",
+      "suggestedClarification": "What specifically should improve? Performance? Accuracy? Visual design? Provide a measurable target.",
+      "blocksWorkflow": true
+    },
+    {
+      "id": "A2",
+      "type": "missing_acceptance_criteria",
+      "description": "No observable post-condition is implied by the input.",
+      "suggestedClarification": "Describe what a successful outcome looks like to a user.",
+      "blocksWorkflow": true
+    }
+  ],
+  "detectedFeatureName": "unclear-improvement",
+  "selfReportedConfidence": 0.2,
+  "reasoning": "Input is too vague to produce concrete requirements. Two blocking ambiguities flagged. Confidence is low; this should pause for clarification at the design gate."
+}

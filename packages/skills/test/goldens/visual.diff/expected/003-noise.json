@@ -1,0 +1,10 @@
+{
+  "classification": {
+    "verdict": "noise",
+    "confidence": 0.88,
+    "reasoning": "Three tiny diff regions (each 2-4 px wide) at scattered coordinates totalling 0.0139% of pixels — well under the 0.05% noise threshold. None of the regions correspond to text, icons, or layout elements; they look like sub-pixel anti-aliasing drift. Recent commits only touched docs + dev tooling, no app code, so an intentional UI change is implausible.",
+    "affectedAreas": ["sub-pixel anti-aliasing artefacts (no semantic content)"],
+    "suggestedAction": "ignore_as_noise"
+  },
+  "selfReportedConfidence": 0.88
+}

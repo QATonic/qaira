@@ -1,0 +1,52 @@
+{
+  "charter": {
+    "mission": "Probe a dashboard's widget rendering, refresh behaviour, and back-navigation under a tight 3-minute budget.",
+    "areasToProbe": [
+      "Initial widget render and skeleton-state correctness",
+      "Refresh and stale-state handling on tab focus",
+      "Browser back-button after navigating away from a widget detail",
+      "Widget-level error states when a backing API returns 5xx"
+    ],
+    "oraclesToWatch": [
+      "Widgets remain visible after refocusing a tab",
+      "No console errors during initial render",
+      "Back-button returns to the previous dashboard state, not to login"
+    ],
+    "techniques": ["stale_state", "back_button_torture", "navigation_jumble"],
+    "outOfScope": []
+  },
+  "sessionNotes": [
+    {
+      "area": "scope",
+      "observation": "No pageSnapshot was provided — deferring concrete findings until the runtime can capture one. Charter is the deliverable here.",
+      "isFinding": false
+    },
+    {
+      "area": "scope",
+      "observation": "Operating against URL alone; this run is intentionally charter-heavy.",
+      "isFinding": false
+    },
+    {
+      "area": "scope",
+      "observation": "v0.5 multi-turn variant will produce concrete findings here.",
+      "isFinding": false
+    },
+    {
+      "area": "scope",
+      "observation": "User can re-run with --refresh-snapshot to capture DOM and re-explore.",
+      "isFinding": false
+    },
+    {
+      "area": "scope",
+      "observation": "Charter ready for the runtime to drive in v0.5.",
+      "isFinding": false
+    },
+    {
+      "area": "scope",
+      "observation": "No findings produced in this run.",
+      "isFinding": false
+    }
+  ],
+  "findings": [],
+  "selfReportedConfidence": 0.78
+}

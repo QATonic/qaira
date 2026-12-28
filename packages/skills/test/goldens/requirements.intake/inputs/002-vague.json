@@ -1,0 +1,5 @@
+{
+  "description": "make it better",
+  "command": "test",
+  "testType": "web"
+}

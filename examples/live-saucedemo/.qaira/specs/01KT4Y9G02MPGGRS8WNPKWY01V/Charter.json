@@ -1,0 +1,32 @@
+{
+  "mission": "Broadly explore the Swag Labs login page and post-login flows to uncover authentication edge cases, lockout logic, input validation failures, and cart/checkout state issues that scripted tests typically miss.",
+  "areasToProbe": [
+    "Login form — credential validation, whitespace/special-char inputs, empty submissions, and all listed user accounts",
+    "Locked-out user behavior and error messaging",
+    "Problem user and visual user post-login product/cart rendering anomalies",
+    "Browser back-button and stale-session state after login/logout",
+    "Checkout flow reachability and state integrity (cart persistence, navigation jumps)"
+  ],
+  "oraclesToWatch": [
+    "Login with locked_out_user should show a clear, user-friendly error — not a crash or blank screen",
+    "Whitespace-only username/password should be rejected, not silently accepted",
+    "Browser back button after logout should NOT re-enter an authenticated session",
+    "Error messages should disappear or update correctly on retry — not stack or persist incorrectly",
+    "All six listed user accounts should behave according to their documented persona (no silent failures)",
+    "Form fields should not retain sensitive password values in the DOM after submission",
+    "Console errors should not appear during normal login/logout flows"
+  ],
+  "techniques": [
+    "input_attack",
+    "boundary_probe",
+    "back_button_torture",
+    "stale_state",
+    "navigation_jumble"
+  ],
+  "outOfScope": [
+    "File upload flows (no upload feature present on this app)",
+    "Payment webhook/idempotency backend testing (no direct API access in this session)",
+    "Performance benchmarking of performance_glitch_user beyond UX observation",
+    "Accessibility audit"
+  ]
+}

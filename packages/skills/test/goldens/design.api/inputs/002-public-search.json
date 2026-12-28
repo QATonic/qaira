@@ -1,0 +1,60 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "description": "Public search returns matching items",
+      "type": "functional",
+      "category": "data",
+      "priority": "P1",
+      "acceptanceCriteria": [
+        "Given a non-empty q query parameter, When GET /search?q=foo, Then 200 with results array"
+      ],
+      "sourceText": "search"
+    },
+    {
+      "id": "R2",
+      "description": "Empty queries are rejected with a 400",
+      "type": "functional",
+      "category": "validation",
+      "priority": "P1",
+      "acceptanceCriteria": [
+        "Given q is empty or missing, When GET /search, Then 400 with error message"
+      ],
+      "sourceText": "empty query"
+    }
+  ],
+  "riskScore": {
+    "perRequirement": [
+      {
+        "requirementId": "R1",
+        "level": "MEDIUM",
+        "factors": ["business_critical"],
+        "rationale": "primary user-facing path"
+      },
+      {
+        "requirementId": "R2",
+        "level": "LOW",
+        "factors": [],
+        "rationale": "input validation"
+      }
+    ],
+    "overallLevel": "MEDIUM",
+    "overallRationale": "public read endpoint",
+    "selfReportedConfidence": 0.8
+  },
+  "featureName": "public-search-api",
+  "apiContext": {
+    "baseUrl": "https://api.example.com",
+    "authScheme": "none",
+    "endpoints": [
+      {
+        "path": "/search",
+        "method": "GET",
+        "operationId": "search",
+        "summary": "Search public catalogue",
+        "authRequired": false,
+        "tags": ["search"]
+      }
+    ]
+  }
+}

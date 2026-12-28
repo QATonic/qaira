@@ -1,0 +1,41 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "description": "User can complete a checkout and charge their saved credit card",
+      "type": "functional",
+      "category": "integration",
+      "priority": "P0",
+      "acceptanceCriteria": [
+        "Given an authenticated user with a saved card and a non-empty cart, When they click Place Order, Then the card is charged via the payment gateway and the order is recorded"
+      ],
+      "sourceText": "checkout and pay"
+    },
+    {
+      "id": "R2",
+      "description": "System must record an immutable audit trail of every payment attempt",
+      "type": "non_functional",
+      "category": "security",
+      "priority": "P0",
+      "acceptanceCriteria": [
+        "Given any payment attempt (success or failure), When it completes, Then an audit row is written with timestamp, amount, user, and gateway response"
+      ],
+      "sourceText": "payment audit trail"
+    },
+    {
+      "id": "R3",
+      "description": "Order confirmation email is sent to the user after a successful charge",
+      "type": "functional",
+      "category": "integration",
+      "priority": "P1",
+      "acceptanceCriteria": [
+        "Given a successful charge, When the order is recorded, Then a confirmation email is dispatched to the user's address within 1 minute"
+      ],
+      "sourceText": "send confirmation email"
+    }
+  ],
+  "projectContext": {
+    "riskHotspots": ["payment gateway", "audit log integrity"],
+    "domainSensitivity": "regulated"
+  }
+}

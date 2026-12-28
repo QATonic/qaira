@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Qaira Sample · Sign in</title>
+    <link rel="stylesheet" href="/style.css" />
+  </head>
+  <body>
+    <main class="card">
+      <h1 data-testid="page-title">Sign in</h1>
+      <form id="login-form" data-testid="login-form">
+        <label>
+          Email
+          <input
+            type="email"
+            name="email"
+            data-testid="email-input"
+            autocomplete="email"
+            required
+          />
+        </label>
+        <label>
+          Password
+          <input
+            type="password"
+            name="password"
+            data-testid="password-input"
+            autocomplete="current-password"
+            required
+          />
+        </label>
+        <button type="submit" data-testid="login-submit">Sign in</button>
+      </form>
+      <p id="status" data-testid="login-status" role="status" aria-live="polite"></p>
+      <p>New here? <a href="/signup.html" data-testid="link-signup">Create an account</a></p>
+    </main>
+    <script src="/login.js" type="module"></script>
+  </body>
+</html>

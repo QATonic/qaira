@@ -1,0 +1,10 @@
+{
+  "classification": {
+    "verdict": "ambiguous",
+    "confidence": 0.55,
+    "reasoning": "The single 320×80 region sits in the activity-feed area, which IS one of the changed files (ActivityFeed.tsx). However, the recent commits include both an onboarding redesign AND a layout-primitive refactor — either could plausibly explain a feed-area change. Without seeing whether the new content respects spacing rules or the visible diff matches an intended onboarding component, I cannot tell if this is the intentional refactor's expected output or a layout-cascade regression introduced by the shared primitive change. The 0.42% diff magnitude is too large to dismiss as noise but too small to be obviously broken.",
+    "affectedAreas": ["activity feed mid-area", "320×80 region around y=400"],
+    "suggestedAction": "human_review"
+  },
+  "selfReportedConfidence": 0.55
+}

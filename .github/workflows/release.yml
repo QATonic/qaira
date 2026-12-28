@@ -1,0 +1,114 @@
+# Release pipeline (W10-T5).
+#
+# Triggers on `v*` tag push (created locally by `pnpm release --execute`).
+# Runs the full CI workflow (three operating systems plus the replay
+# benchmark) on the tagged commit; only when all of it passes does the
+# release job build and publish the `qaira` package to npm. The internal
+# @qaira/* workspace packages stay private — only the bundled CLI ships.
+name: release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: read
+
+jobs:
+  # The same checks as every pull request, on the exact commit being released.
+  # Before this, a release re-ran only Linux tests, so a Windows or macOS
+  # failure, a perf miss or a benchmark miss could still reach npm.
+  ci:
+    uses: ./.github/workflows/ci.yml
+
+  release:
+    needs: ci
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # for creating GitHub Releases
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.26.2
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'pnpm'
+          registry-url: 'https://registry.npmjs.org/'
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      # The tarball ships packages/cli/dist, built here from a clean checkout.
+      # Typecheck, lint and tests already ran in the ci job above.
+      - name: Build
+        run: pnpm build
+
+      # D5: record the 60-second hero demo GIF from docs/demos/60-second.tape.
+      # The 3-min + 5-min tapes need ANTHROPIC_API_KEY + network access to
+      # Anthropic + the sample app; skip those here (they're produced on
+      # demand by the maintainer with `vhs docs/demos/3-min.tape`).
+      - name: Install VHS dependencies (ttyd, ffmpeg)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ttyd ffmpeg
+        continue-on-error: true
+
+      - name: Install VHS
+        # Release file names carry the version (vhs_<v>_Linux_x86_64.tar.gz); the old
+        # "latest/download/vhs_linux_amd64.tar.gz" URL now 404s. Pinned for repeatability.
+        env:
+          VHS_VERSION: 0.12.1
+        run: |
+          curl -fsSL "https://github.com/charmbracelet/vhs/releases/download/v${VHS_VERSION}/vhs_${VHS_VERSION}_Linux_x86_64.tar.gz" \
+            | tar -xz -C /tmp
+          sudo mv /tmp/vhs*/vhs /usr/local/bin/
+        continue-on-error: true
+
+      - name: Record 60-second demo GIF
+        run: |
+          cd docs/demos
+          vhs 60-second.tape || echo "VHS recording failed (continue) — demo GIF will be re-recorded by hand."
+        continue-on-error: true
+
+      - name: Validate version matches tag
+        run: |
+          PKG_VERSION=$(node -p "require('./packages/cli/package.json').version")
+          TAG_VERSION=${GITHUB_REF_NAME#v}
+          if [ "$PKG_VERSION" != "$TAG_VERSION" ]; then
+            echo "✗ tag $GITHUB_REF_NAME does not match package version $PKG_VERSION"
+            exit 1
+          fi
+          echo "✓ tag matches package version: $PKG_VERSION"
+
+      # Provenance (npm publish --provenance) is not enabled: npm issues it only
+      # for packages built from a public repository, and this one is private.
+      # Turn it on (plus `id-token: write` on this job) when the repo is public.
+      - name: Publish to npm
+        working-directory: packages/cli
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
+          # Pre-release tags (e.g. 0.1.0-alpha.0) publish under the
+          # `next` dist-tag so `npm i qaira` keeps pointing at the
+          # latest stable.
+          if [[ "$GITHUB_REF_NAME" == *-* ]]; then
+            pnpm publish --access public --no-git-checks --tag next
+          else
+            pnpm publish --access public --no-git-checks
+          fi
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          # Mark the release as a prerelease when the tag has a
+          # hyphen (semver prerelease component).
+          prerelease: ${{ contains(github.ref_name, '-') }}
+          files: |
+            packages/cli/dist/index.js
+            docs/demos/60-second.gif

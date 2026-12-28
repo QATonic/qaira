@@ -1,0 +1,16 @@
+{
+  "url": "https://staging.example.com/signup",
+  "duration": 600,
+  "focus": "signup flow",
+  "riskHotspots": ["auth flow", "form validation"],
+  "knownBugs": ["password strength meter colour on Safari (issue #42)"],
+  "pageSnapshot": {
+    "url": "https://staging.example.com/signup",
+    "title": "Sign up — Acme",
+    "consoleErrors": [
+      "Failed to load resource: 404 /api/v1/csrf-token",
+      "Uncaught TypeError: cannot read property 'submit' of null at signup.js:120"
+    ],
+    "html": "<form id='signup'><input name='email' type='text'/><input name='password' type='password'/><button type='submit'>Sign up</button></form>"
+  }
+}

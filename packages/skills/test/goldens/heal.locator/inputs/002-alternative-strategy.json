@@ -1,0 +1,19 @@
+{
+  "testFile": "tests/checkout/place-order.spec.ts",
+  "failingTest": {
+    "name": "checkout > S1: User places an order successfully",
+    "failingLine": 42,
+    "locatorExpression": "page.locator('.btn-place-order')",
+    "errorMessage": "locator.click: Timeout 5000ms exceeded.\n    waiting for locator('.btn-place-order')\n    locator resolved to 0 elements"
+  },
+  "pageSnapshot": {
+    "url": "https://shop.example.com/checkout/review",
+    "html": "<section aria-label=\"Order review\">\n  <div class=\"order-summary\">...</div>\n  <button class=\"primary lg checkout-cta\" data-cy=\"place-order-cta\">Place Order</button>\n</section>",
+    "accessibilityTree": {
+      "role": "section",
+      "name": "Order review",
+      "children": [{ "role": "button", "name": "Place Order" }]
+    }
+  },
+  "locatorPreference": ["data-testid", "role", "text"]
+}

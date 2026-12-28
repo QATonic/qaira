@@ -1,0 +1,18 @@
+{
+  "fix": {
+    "oldLocator": "page.getByTestId('signup-submit')",
+    "newLocator": "page.getByTestId('submit-signup')",
+    "fixKind": "selector_updated",
+    "confidence": 0.94,
+    "reasoning": "The expected testid 'signup-submit' is absent from the snapshot, but the form contains a button with data-testid='submit-signup' — the same two tokens reordered. Identical role (button) and accessible name ('Create account') confirm this is the same element. testid-based locator is the most preferred strategy in the project, so a same-strategy update is the right fix.",
+    "candidatesConsidered": [
+      {
+        "locator": "page.getByRole('button', { name: 'Create account' })",
+        "rejected_reason": "Role-based fallback would work but project locator preference puts data-testid first; a testid replacement is more stable."
+      }
+    ]
+  },
+  "patchPreview": "--- a/tests/auth/signup/email-password-signup.spec.ts\n+++ b/tests/auth/signup/email-password-signup.spec.ts\n@@ -18 +18 @@\n-    await page.getByTestId('signup-submit').click();\n+    await page.getByTestId('submit-signup').click();",
+  "applyRecommendation": "auto_apply",
+  "selfReportedConfidence": 0.94
+}

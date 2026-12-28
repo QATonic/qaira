@@ -1,0 +1,30 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "description": "User can sign up with email and password",
+      "type": "functional",
+      "category": "auth",
+      "priority": "P0",
+      "acceptanceCriteria": [
+        "Given a new visitor on the signup page, When they enter a valid email and password and submit, Then a new account is created and they land on a logged-in page"
+      ],
+      "sourceText": "user can sign up with email and password"
+    },
+    {
+      "id": "R2",
+      "description": "Password must meet a minimum strength policy",
+      "type": "non_functional",
+      "category": "security",
+      "priority": "P1",
+      "acceptanceCriteria": [
+        "Given the signup form, When the user enters a password shorter than 10 characters, Then a validation error appears and the form does not submit"
+      ],
+      "sourceText": "password strength"
+    }
+  ],
+  "projectContext": {
+    "riskHotspots": ["auth flow", "/signup"],
+    "domainSensitivity": "medium"
+  }
+}

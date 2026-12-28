@@ -1,0 +1,14 @@
+version: 1
+mode: LITE
+app:
+  baseUrl: https://www.saucedemo.com
+testing:
+  framework: playwright
+  testDir: tests
+  testIdAttribute: data-test
+  locatorPreference:
+    - data-testid
+    - role
+    - text
+llm:
+  maxLlmCallsPerWorkflow: 25

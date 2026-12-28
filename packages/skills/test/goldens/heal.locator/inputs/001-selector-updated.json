@@ -1,0 +1,14 @@
+{
+  "testFile": "tests/auth/signup/email-password-signup.spec.ts",
+  "failingTest": {
+    "name": "auth/signup > S1: Happy path signup",
+    "failingLine": 18,
+    "locatorExpression": "page.getByTestId('signup-submit')",
+    "errorMessage": "locator.click: Timeout 5000ms exceeded.\n    waiting for getByTestId('signup-submit')\n    locator resolved to 0 elements"
+  },
+  "pageSnapshot": {
+    "url": "https://app.example.com/signup",
+    "html": "<main>\n  <form data-testid=\"signup-form\">\n    <input data-testid=\"signup-email\" type=\"email\" name=\"email\" />\n    <input data-testid=\"signup-password\" type=\"password\" name=\"password\" />\n    <button data-testid=\"submit-signup\" type=\"submit\">Create account</button>\n    <div data-testid=\"signup-error\" hidden></div>\n  </form>\n</main>"
+  },
+  "locatorPreference": ["data-testid", "role", "text"]
+}

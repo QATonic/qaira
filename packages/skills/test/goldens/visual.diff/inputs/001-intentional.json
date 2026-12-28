@@ -1,0 +1,25 @@
+{
+  "snapshotName": "home-desktop",
+  "route": "/",
+  "state": "default",
+  "baselineImage": ".qaira/baselines/desktop/home-desktop.png",
+  "currentImage": ".qaira/runs/01HCURRENT/desktop/home-desktop.png",
+  "diffImage": ".qaira/diffs/01HCURRENT/desktop/home-desktop.png",
+  "diffStats": {
+    "pixelsChanged": 18420,
+    "totalPixels": 1024000,
+    "percentageChanged": 1.7988,
+    "changedRegions": [{ "x": 0, "y": 0, "width": 1280, "height": 96 }]
+  },
+  "recentChanges": {
+    "commitMessages": [
+      "redesign(header): swap logo lockup + tighten nav padding",
+      "chore: bump tailwind to 3.4"
+    ],
+    "changedFiles": [
+      "src/components/Header.tsx",
+      "src/components/Header.module.css",
+      "tailwind.config.ts"
+    ]
+  }
+}

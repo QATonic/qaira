@@ -1,0 +1,381 @@
+{
+  "type": "object",
+  "properties": {
+    "version": {
+      "type": "number",
+      "const": 1,
+      "description": "Configuration contract version, not CLI version."
+    },
+    "mode": {
+      "type": "string",
+      "enum": ["LITE", "FULL", "TRUST"],
+      "default": "LITE",
+      "description": "Gate policy: LITE, FULL, or TRUST."
+    },
+    "app": {
+      "type": "object",
+      "properties": {
+        "baseUrl": {
+          "type": "string",
+          "format": "uri",
+          "description": "Application under test; --base-url overrides it."
+        }
+      },
+      "additionalProperties": false
+    },
+    "llm": {
+      "type": "object",
+      "properties": {
+        "provider": {
+          "type": "string",
+          "enum": ["anthropic", "openai"],
+          "default": "anthropic",
+          "description": "Provider for every skill."
+        },
+        "apiKeyEnv": {
+          "type": "string",
+          "description": "Environment variable NAME containing the API key, never the key itself. Defaults to ANTHROPIC_API_KEY or OPENAI_API_KEY for the selected provider."
+        },
+        "model": {
+          "type": "string",
+          "description": "Explicit model ID for all skill tiers; otherwise use the provider default."
+        },
+        "models": {
+          "type": "object",
+          "properties": {
+            "tier1": {
+              "type": "string",
+              "default": "claude-sonnet-5-5"
+            },
+            "tier2": {
+              "type": "string",
+              "default": "claude-sonnet-5-5"
+            },
+            "tier3": {
+              "type": "string",
+              "default": "claude-sonnet-5-5"
+            }
+          },
+          "additionalProperties": false,
+          "default": {},
+          "description": "Accepted for compatibility but ignored: per-tier routing is not implemented. Use llm.model."
+        },
+        "maxRetriesPerSkill": {
+          "type": "integer",
+          "minimum": 0,
+          "default": 2
+        },
+        "maxLlmCallsPerWorkflow": {
+          "type": "integer",
+          "exclusiveMinimum": 0,
+          "default": 20,
+          "description": "Hard per-workflow call cap; aborts when reached."
+        },
+        "costAlertThresholdUsdCents": {
+          "type": "integer",
+          "exclusiveMinimum": 0,
+          "default": 100,
+          "description": "Hard per-workflow cost cap in USD cents; 100 means $1.00."
+        }
+      },
+      "additionalProperties": false,
+      "default": {}
+    },
+    "testing": {
+      "type": "object",
+      "properties": {
+        "framework": {
+          "type": "string",
+          "const": "playwright",
+          "default": "playwright"
+        },
+        "testDir": {
+          "type": "string",
+          "default": "tests",
+          "description": "Test output directory, relative to the project."
+        },
+        "locatorPreference": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": ["data-testid", "role", "text"],
+          "description": "Ordered locator strategies. Profile arrays replace the entire list."
+        },
+        "pomMode": {
+          "type": "string",
+          "enum": ["off", "auto", "on"],
+          "default": "auto"
+        },
+        "domainSensitivity": {
+          "type": "string",
+          "enum": ["low", "medium", "high", "regulated"],
+          "default": "medium"
+        },
+        "testIdAttribute": {
+          "type": "string",
+          "default": "data-testid"
+        },
+        "fixtures": {
+          "type": "string",
+          "description": "Project-relative path of a Playwright fixtures module that exports test (and optionally expect); generated tests import it and use its fixtures."
+        },
+        "helpers": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "maxItems": 20,
+          "description": "Project-relative paths of existing .ts modules (page objects, data builders, API clients) that generated tests may import and reuse."
+        },
+        "groundLocators": {
+          "type": "boolean",
+          "default": true,
+          "description": "Capture the app DOM before generation. Capture failure falls back to ungrounded generation; --no-ground disables capture."
+        },
+        "groundCaptureTimeoutMs": {
+          "type": "integer",
+          "exclusiveMinimum": 0,
+          "default": 60000
+        },
+        "groundMaxPages": {
+          "type": "integer",
+          "exclusiveMinimum": 0,
+          "maximum": 50,
+          "default": 5,
+          "description": "Most same-origin pages to capture for grounding; groundCaptureTimeoutMs is the total time budget."
+        },
+        "groundStorageState": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Project-relative path of a Playwright storage state (cookies and local storage) that grounding loads, so pages behind sign-in can be captured."
+        }
+      },
+      "additionalProperties": false,
+      "default": {}
+    },
+    "visual": {
+      "type": "object",
+      "properties": {
+        "viewports": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "width": {
+                "type": "integer",
+                "exclusiveMinimum": 0
+              },
+              "height": {
+                "type": "integer",
+                "exclusiveMinimum": 0
+              }
+            },
+            "required": ["name", "width", "height"],
+            "additionalProperties": false
+          },
+          "default": [
+            {
+              "name": "desktop",
+              "width": 1280,
+              "height": 800
+            },
+            {
+              "name": "mobile",
+              "width": 375,
+              "height": 667
+            }
+          ]
+        },
+        "diffThresholdPercent": {
+          "type": "number",
+          "minimum": 0,
+          "default": 0.1
+        },
+        "autoApprovePercentile": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "default": 0.85
+        }
+      },
+      "additionalProperties": false,
+      "default": {}
+    },
+    "gates": {
+      "type": "object",
+      "properties": {
+        "timeouts": {
+          "type": "object",
+          "properties": {
+            "reviewMs": {
+              "type": "integer",
+              "default": 300000
+            }
+          },
+          "additionalProperties": false,
+          "default": {}
+        },
+        "autoExpireOnTimeout": {
+          "type": "string",
+          "enum": ["abort", "auto_approve", "auto_reject"],
+          "default": "abort"
+        }
+      },
+      "additionalProperties": false,
+      "default": {}
+    },
+    "agent": {
+      "type": "object",
+      "properties": {
+        "maxCostUsdCents": {
+          "type": "integer",
+          "exclusiveMinimum": 0,
+          "default": 300,
+          "description": "Most a session may spend, in US cents (default 300 = $3)."
+        },
+        "maxCallsPerSession": {
+          "type": "integer",
+          "exclusiveMinimum": 0,
+          "default": 150,
+          "description": "Most model calls in one session."
+        },
+        "maxStepsPerTurn": {
+          "type": "integer",
+          "exclusiveMinimum": 0,
+          "maximum": 200,
+          "default": 40,
+          "description": "Most model calls for one user message."
+        }
+      },
+      "additionalProperties": false,
+      "default": {}
+    },
+    "defects": {
+      "type": "object",
+      "properties": {
+        "target": {
+          "type": "string",
+          "enum": ["github", "jira", "stdout"],
+          "default": "stdout"
+        },
+        "repo": {
+          "type": "string"
+        },
+        "project": {
+          "type": "string"
+        },
+        "labels": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": ["qaira", "auto-filed"]
+        },
+        "reproduceBeforeFiling": {
+          "type": "boolean",
+          "default": true,
+          "description": "Re-run a failing test before filing its defect to GitHub or Jira; file only when it fails again the same way. false files without reproduction."
+        }
+      },
+      "additionalProperties": false,
+      "default": {}
+    },
+    "evidence": {
+      "type": "object",
+      "properties": {
+        "signing": {
+          "type": "object",
+          "properties": {
+            "enabled": {
+              "type": "boolean",
+              "default": false
+            },
+            "privateKeyEnv": {
+              "type": "string",
+              "minLength": 1,
+              "default": "QAIRA_EVIDENCE_SIGNING_PRIVATE_KEY",
+              "description": "Environment variable NAME holding the Ed25519 private key PEM; never store the key here."
+            },
+            "publicKeyEnv": {
+              "type": "string",
+              "minLength": 1,
+              "default": "QAIRA_EVIDENCE_SIGNING_PUBLIC_KEY",
+              "description": "Environment variable NAME holding the trusted Ed25519 public key PEM."
+            },
+            "keyId": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "additionalProperties": false,
+          "default": {}
+        }
+      },
+      "additionalProperties": false,
+      "default": {}
+    },
+    "xray": {
+      "type": "object",
+      "properties": {
+        "enabled": {
+          "type": "boolean",
+          "default": false
+        },
+        "level": {
+          "type": "string",
+          "enum": ["off", "headers", "summary", "full"],
+          "default": "summary"
+        },
+        "quiescenceMs": {
+          "type": "integer",
+          "exclusiveMinimum": 0,
+          "default": 500
+        },
+        "bodyMaxKb": {
+          "type": "integer",
+          "exclusiveMinimum": 0,
+          "default": 16
+        },
+        "volatileParams": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        },
+        "redact": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        },
+        "ignoreHosts": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        },
+        "retainRuns": {
+          "type": "integer",
+          "exclusiveMinimum": 0,
+          "default": 10
+        }
+      },
+      "additionalProperties": false,
+      "default": {}
+    }
+  },
+  "additionalProperties": false,
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "urn:qaira:config-layer:1",
+  "title": "Qaira configuration layer v1",
+  "description": "Sparse organization or named-profile overrides. Version is optional; omitted values come from lower-priority layers. Arrays replace rather than merge."
+}

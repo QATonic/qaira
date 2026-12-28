@@ -1,0 +1,170 @@
+# Standard CI: typecheck / lint / test / build on every push to main +
+# every PR. The release pipeline (release.yml) calls this workflow on the
+# tagged commit and publishes only when every job here passes.
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.26.2
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'pnpm'
+
+      - run: pnpm install --frozen-lockfile
+
+      # Guard: no <placeholder>/qaira template leaks back in.
+      # Replaced once at launch via scripts/set-org-name.mjs. The
+      # search string is built from parts so this file doesn't trip
+      # its own guard.
+      - name: Placeholder guard
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          NEEDLE="$(printf '%s' 'your' 'org' '/qaira')"
+          if git grep -q --untracked "$NEEDLE"; then
+            echo "✗ found template placeholder in tracked files:"
+            git grep --untracked "$NEEDLE"
+            exit 1
+          fi
+          echo "✓ no placeholder leaks"
+
+      # Build first: packages resolve each other via their dist/ (see
+      # CLAUDE.md "build before typecheck/run"). A clean checkout has no
+      # dist/, so typecheck would fail to resolve @qaira/shared.
+      - run: pnpm build
+
+      - name: Configuration schema drift guard
+        run: pnpm schemas:check
+
+      # READMEs must not name a version other than the CLI package's (defect 9e).
+      - name: README version guard
+        run: pnpm check:readme-version
+
+      - run: pnpm typecheck
+
+      - run: pnpm lint
+
+      # Linux runs the suite with coverage, so the thresholds in each package's
+      # vitest.config.ts (lines: shared 90%, runtime 85%, cli 80%, skills 70%)
+      # gate the PR. It is the same suite, so Linux does not run the tests twice.
+      - name: Test
+        if: runner.os != 'Linux'
+        run: pnpm test
+
+      - name: Test with coverage thresholds
+        if: runner.os == 'Linux'
+        run: pnpm test:coverage
+
+      - name: Upload coverage reports
+        if: runner.os == 'Linux' && always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage
+          path: packages/*/coverage/
+          if-no-files-found: warn
+
+      # Stable performance signal runs once on Linux. Absolute budgets are
+      # always enforced; stored relative baselines are keyed by Node + OS.
+      - name: Seeded performance and memory gate
+        if: runner.os == 'Linux'
+        run: pnpm perf:baseline
+
+      # Quick smoke: the bundled CLI must boot. Catches missing
+      # externals + asset-copy regressions early.
+      - name: CLI smoke (bundled dist)
+        shell: bash
+        run: |
+          OUT=$(node packages/cli/dist/index.js --version)
+          PKG_VERSION=$(node -p "require('./packages/cli/package.json').version")
+          if [ "$OUT" != "$PKG_VERSION" ]; then
+            echo "✗ CLI --version printed '$OUT', expected '$PKG_VERSION'"
+            exit 1
+          fi
+          echo "✓ CLI --version → $OUT"
+
+      # Provider smoke: a project configured for OpenAI must be accepted and
+      # doctor must check the OpenAI key (not Anthropic). Catches a regression
+      # where the provider wiring breaks without needing a live API key.
+      # No native build runs here either — proves node:sqlite init works in CI.
+      - name: Provider smoke (openai config, no live key)
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          set -euo pipefail
+          PROJ="$RUNNER_TEMP/qaira-provider-smoke"
+          mkdir -p "$PROJ" && cd "$PROJ"
+          CLI="$GITHUB_WORKSPACE/packages/cli/dist/index.js"
+          node "$CLI" init --non-interactive
+          # Switch the project to OpenAI.
+          node "$CLI" config set llm.provider openai
+          # doctor --json must name OPENAI_API_KEY (provider-aware check).
+          OUT=$(node "$CLI" doctor --json || true)
+          echo "$OUT" | grep -q "OPENAI_API_KEY" \
+            || { echo "✗ doctor did not report OPENAI_API_KEY for an openai project"; echo "$OUT"; exit 1; }
+          echo "✓ openai provider config accepted; doctor checks OPENAI_API_KEY; node:sqlite init worked"
+
+      # Exercise the real platform-specific .bin shim: symlink on Unix and
+      # .cmd wrapper on Windows. The script also verifies the packaged version.
+      - name: Packaged-install smoke (.bin shim)
+        run: pnpm smoke:package
+
+  # v0.6 exit gate: the seeded-app benchmark in replay mode (recorded model
+  # answers — no API key, no cost). Generation, run, classification, healing,
+  # visual, a11y, xray and the agent scenarios are scored against
+  # examples/benchmark/acme-shop's ground truth; any gated metric missing its
+  # target fails the job.
+  benchmark:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.26.2
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'pnpm'
+
+      - run: pnpm install --frozen-lockfile
+
+      - run: pnpm build
+
+      - name: Install the benchmark app's browser tooling
+        working-directory: examples/benchmark/acme-shop
+        run: |
+          npm install --no-audit --no-fund
+          npx playwright install --with-deps chromium
+
+      - name: Benchmark (replay)
+        run: pnpm bench
+
+      - name: Upload benchmark results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: benchmark-replay
+          path: benchmark-results/

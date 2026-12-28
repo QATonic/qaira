@@ -1,0 +1,83 @@
+{
+  "name": "qaira",
+  "version": "0.3.0",
+  "type": "module",
+  "description": "AI QA engineer in your terminal — designs, writes, runs, heals, and explores tests with tamper-evident local history.",
+  "license": "MIT",
+  "homepage": "https://github.com/qatonic/qaira#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/qatonic/qaira.git",
+    "directory": "packages/cli"
+  },
+  "bugs": {
+    "url": "https://github.com/qatonic/qaira/issues"
+  },
+  "keywords": [
+    "qa",
+    "testing",
+    "playwright",
+    "ai",
+    "agent",
+    "anthropic",
+    "claude",
+    "mcp",
+    "cli",
+    "test-generation",
+    "test-automation",
+    "visual-regression",
+    "self-healing"
+  ],
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "bin": {
+    "qaira": "./dist/index.js"
+  },
+  "files": [
+    "dist",
+    "!dist/**/*.map",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "tsup && node scripts/copy-templates.mjs && node scripts/copy-runtime-assets.mjs && node scripts/config-schemas.mjs",
+    "prepack": "node scripts/strip-workspace-deps.mjs",
+    "postpack": "node scripts/strip-workspace-deps.mjs --restore",
+    "test": "vitest run --configLoader runner",
+    "test:unit": "vitest run --configLoader runner test/unit",
+    "test:integration": "vitest run --configLoader runner test/integration --passWithNoTests",
+    "test:coverage": "vitest run --configLoader runner --coverage",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.40.0",
+    "@modelcontextprotocol/sdk": "^1.32.3",
+    "commander": "^12.1.0",
+    "openai": "^4.104.0",
+    "ink": "^5.2.1",
+    "es-toolkit": "^1.53.1",
+    "pino": "^9.5.0",
+    "pino-pretty": "^11.3.0",
+    "pixelmatch": "^7.2.0",
+    "pngjs": "^7.0.0",
+    "react": "^18.3.1",
+    "typescript": "^5.7.2",
+    "ulid": "^2.3.0",
+    "yaml": "^2.6.1",
+    "zod": "^3.23.8",
+    "zod-to-json-schema": "^3.24.0"
+  },
+  "devDependencies": {
+    "@qaira/runtime": "workspace:*",
+    "@qaira/shared": "workspace:*",
+    "@qaira/skills": "workspace:*",
+    "@types/pixelmatch": "^5.2.6",
+    "@types/pngjs": "^6.0.5",
+    "@types/react": "^18.3.28",
+    "ink-testing-library": "^4.0.0"
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "designSpec": {
+    "featureName": "public-search-api",
+    "suiteName": "search/public",
+    "scenarios": [
+      {
+        "id": "S1",
+        "name": "GET /search?q=foo returns 200 + results array",
+        "requirementIds": ["R1"],
+        "preconditions": [],
+        "steps": ["GET /search with q=foo"],
+        "oracle": "Status 200 and response.body.results is an array",
+        "dataNeeds": ["valid non-empty query"],
+        "priority": "P1",
+        "riskLevel": "MEDIUM",
+        "testType": "happy_path",
+        "automationSuitability": 0.95,
+        "designTechnique": "equivalence_partitioning"
+      },
+      {
+        "id": "S2",
+        "name": "GET /search with empty q returns 400",
+        "requirementIds": ["R2"],
+        "preconditions": [],
+        "steps": ["GET /search with q="],
+        "oracle": "Status 400 and response.body.error references missing q",
+        "dataNeeds": ["empty query"],
+        "priority": "P1",
+        "riskLevel": "LOW",
+        "testType": "negative",
+        "automationSuitability": 0.95,
+        "designTechnique": "boundary_value_analysis"
+      }
+    ],
+    "coverageNotes": {
+      "requirementCoverage": [
+        { "requirementId": "R1", "scenarioIds": ["S1"] },
+        { "requirementId": "R2", "scenarioIds": ["S2"] }
+      ],
+      "gapsIdentified": [],
+      "designTechniquesUsed": ["equivalence_partitioning", "boundary_value_analysis"]
+    }
+  },
+  "apiContext": {
+    "baseUrl": "https://api.example.com",
+    "authScheme": "none"
+  },
+  "testDir": "tests/api"
+}

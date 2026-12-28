@@ -1,0 +1,111 @@
+{
+  "designSpec": {
+    "featureName": "signup-accounts-api",
+    "suiteName": "accounts/signup",
+    "scenarios": [
+      {
+        "id": "S1",
+        "name": "POST /accounts with valid X-API-Key + valid body returns 201",
+        "requirementIds": ["R1"],
+        "preconditions": ["valid X-API-Key on the calling partner"],
+        "steps": ["POST /accounts with X-API-Key: <key> and body { email, password }"],
+        "oracle": "Status 201 and response.body.id is a non-empty string",
+        "dataNeeds": ["valid X-API-Key", "valid signup payload"],
+        "priority": "P0",
+        "riskLevel": "HIGH",
+        "testType": "happy_path",
+        "automationSuitability": 0.95,
+        "designTechnique": "equivalence_partitioning"
+      },
+      {
+        "id": "S2",
+        "name": "POST /accounts with no X-API-Key returns 401",
+        "requirementIds": ["R1"],
+        "preconditions": [],
+        "steps": ["POST /accounts with no X-API-Key header and body { email, password }"],
+        "oracle": "Status 401 and response.body.error mentions missing API key",
+        "dataNeeds": ["missing API key", "valid signup payload"],
+        "priority": "P0",
+        "riskLevel": "HIGH",
+        "testType": "negative",
+        "automationSuitability": 0.95,
+        "designTechnique": "decision_table"
+      },
+      {
+        "id": "S3",
+        "name": "POST /accounts with malformed email returns 422",
+        "requirementIds": ["R2"],
+        "preconditions": ["valid X-API-Key"],
+        "steps": [
+          "POST /accounts with X-API-Key: <key> and body { email: 'not-an-email', password }"
+        ],
+        "oracle": "Status 422 and response.body.errors[0].path is 'email'",
+        "dataNeeds": ["valid X-API-Key", "payload with malformed email"],
+        "priority": "P0",
+        "riskLevel": "MEDIUM",
+        "testType": "negative",
+        "automationSuitability": 0.95,
+        "designTechnique": "equivalence_partitioning"
+      },
+      {
+        "id": "S4",
+        "name": "POST /accounts with password below min length returns 422",
+        "requirementIds": ["R3"],
+        "preconditions": ["valid X-API-Key"],
+        "steps": ["POST /accounts with X-API-Key: <key> and body { email, password: 'short7!' }"],
+        "oracle": "Status 422 and response.body.errors[0].path is 'password'",
+        "dataNeeds": ["valid X-API-Key", "password below minimum length"],
+        "priority": "P0",
+        "riskLevel": "HIGH",
+        "testType": "boundary",
+        "automationSuitability": 0.95,
+        "designTechnique": "boundary_value_analysis"
+      },
+      {
+        "id": "S5",
+        "name": "POST /accounts with password exactly at min length returns 201",
+        "requirementIds": ["R3"],
+        "preconditions": ["valid X-API-Key"],
+        "steps": [
+          "POST /accounts with X-API-Key: <key> and body { email, password: '8charpwA1!' }"
+        ],
+        "oracle": "Status 201 and response.body.id is set",
+        "dataNeeds": ["valid X-API-Key", "password at boundary length"],
+        "priority": "P1",
+        "riskLevel": "MEDIUM",
+        "testType": "boundary",
+        "automationSuitability": 0.9,
+        "designTechnique": "boundary_value_analysis"
+      },
+      {
+        "id": "S6",
+        "name": "POST /accounts with revoked API key returns 401",
+        "requirementIds": ["R1"],
+        "preconditions": ["X-API-Key has been revoked"],
+        "steps": ["POST /accounts with X-API-Key: <revoked-key> and body { email, password }"],
+        "oracle": "Status 401 and response.body.error references invalid or expired credentials",
+        "dataNeeds": ["invalid X-API-Key", "valid signup payload"],
+        "priority": "P0",
+        "riskLevel": "HIGH",
+        "testType": "negative",
+        "automationSuitability": 0.95,
+        "designTechnique": "decision_table"
+      }
+    ],
+    "coverageNotes": {
+      "requirementCoverage": [
+        { "requirementId": "R1", "scenarioIds": ["S1", "S2", "S6"] },
+        { "requirementId": "R2", "scenarioIds": ["S3"] },
+        { "requirementId": "R3", "scenarioIds": ["S4", "S5"] }
+      ],
+      "gapsIdentified": [],
+      "designTechniquesUsed": [
+        "equivalence_partitioning",
+        "decision_table",
+        "boundary_value_analysis"
+      ]
+    }
+  },
+  "selfReportedConfidence": 0.86,
+  "reasoning": "Single endpoint with strong auth (api_key) and rich validation; covers happy + missing-auth + revoked-auth + format-invalid + below-boundary + at-boundary. Oracles reference status codes and response.body.errors[].path."
+}

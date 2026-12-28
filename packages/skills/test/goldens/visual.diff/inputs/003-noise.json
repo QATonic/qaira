@@ -1,0 +1,22 @@
+{
+  "snapshotName": "marketing-home",
+  "route": "/",
+  "state": "default",
+  "baselineImage": ".qaira/baselines/desktop/marketing-home.png",
+  "currentImage": ".qaira/runs/01HCURRENT/desktop/marketing-home.png",
+  "diffImage": ".qaira/diffs/01HCURRENT/desktop/marketing-home.png",
+  "diffStats": {
+    "pixelsChanged": 142,
+    "totalPixels": 1024000,
+    "percentageChanged": 0.0139,
+    "changedRegions": [
+      { "x": 320, "y": 180, "width": 4, "height": 2 },
+      { "x": 612, "y": 322, "width": 3, "height": 3 },
+      { "x": 880, "y": 410, "width": 2, "height": 4 }
+    ]
+  },
+  "recentChanges": {
+    "commitMessages": ["docs: update CONTRIBUTING note about pnpm", "chore(deps): bump prettier"],
+    "changedFiles": ["CONTRIBUTING.md", "package.json", "pnpm-lock.yaml"]
+  }
+}

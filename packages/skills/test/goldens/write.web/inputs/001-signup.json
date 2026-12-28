@@ -1,0 +1,59 @@
+{
+  "designSpec": {
+    "featureName": "email-password-signup",
+    "suiteName": "auth/signup",
+    "scenarios": [
+      {
+        "id": "S1",
+        "name": "User signs up successfully with valid email and strong password",
+        "requirementIds": ["R1"],
+        "preconditions": ["User is on the signup page", "Email is not registered"],
+        "steps": [
+          "Enter a unique valid email",
+          "Enter a password meeting policy requirements",
+          "Submit the form"
+        ],
+        "oracle": "User is redirected to the authenticated landing page and a session is established",
+        "dataNeeds": ["unique valid email", "password meeting policy"],
+        "priority": "P0",
+        "riskLevel": "HIGH",
+        "testType": "happy_path",
+        "automationSuitability": 0.85,
+        "designTechnique": "equivalence_partitioning"
+      },
+      {
+        "id": "S2",
+        "name": "Signup is rejected for an already-registered email",
+        "requirementIds": ["R1"],
+        "preconditions": ["User is on the signup page", "Email is already registered"],
+        "steps": ["Enter an email already in use", "Enter a valid password", "Submit the form"],
+        "oracle": "User remains on the signup page and sees an error indicating the email is taken",
+        "dataNeeds": ["pre-existing registered email", "valid password"],
+        "priority": "P0",
+        "riskLevel": "HIGH",
+        "testType": "negative",
+        "automationSuitability": 0.85,
+        "designTechnique": "decision_table"
+      }
+    ],
+    "coverageNotes": {
+      "requirementCoverage": [{ "requirementId": "R1", "scenarioIds": ["S1", "S2"] }],
+      "gapsIdentified": [],
+      "designTechniquesUsed": ["equivalence_partitioning", "decision_table"]
+    }
+  },
+  "appContext": {
+    "baseUrl": "https://app.example.com",
+    "locatorPreference": ["data-testid", "role", "text"],
+    "knownSelectors": [
+      "[data-testid=\"signup-email\"]",
+      "[data-testid=\"signup-password\"]",
+      "[data-testid=\"signup-submit\"]",
+      "[data-testid=\"signup-error\"]",
+      "[data-testid=\"user-nav-email\"]"
+    ],
+    "pomMode": "auto",
+    "framework": "playwright"
+  },
+  "testDir": "tests"
+}

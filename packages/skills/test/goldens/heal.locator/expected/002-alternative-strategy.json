@@ -1,0 +1,22 @@
+{
+  "fix": {
+    "oldLocator": "page.locator('.btn-place-order')",
+    "newLocator": "page.getByRole('button', { name: 'Place Order' })",
+    "fixKind": "alternative_strategy",
+    "confidence": 0.82,
+    "reasoning": "The CSS class '.btn-place-order' does not appear in the current DOM — the button now uses 'checkout-cta' instead. There is no project-preferred data-testid on this element (only data-cy, which is a different framework's attribute). The accessibility tree confirms a single button with name 'Place Order'; a role-based locator is the most stable next-best per the locator preference order (data-testid > role > text).",
+    "candidatesConsidered": [
+      {
+        "locator": "page.locator('.checkout-cta')",
+        "rejected_reason": "Still a CSS class — same brittleness class as the original. Likely to change again."
+      },
+      {
+        "locator": "page.locator('[data-cy=\"place-order-cta\"]')",
+        "rejected_reason": "data-cy is Cypress's testid attribute; mixing testid frameworks is fragile. Prefer role-based until the team adds a data-testid."
+      }
+    ]
+  },
+  "patchPreview": "--- a/tests/checkout/place-order.spec.ts\n+++ b/tests/checkout/place-order.spec.ts\n@@ -42 +42 @@\n-    await page.locator('.btn-place-order').click();\n+    await page.getByRole('button', { name: 'Place Order' }).click();",
+  "applyRecommendation": "human_review",
+  "selfReportedConfidence": 0.82
+}

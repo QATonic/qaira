@@ -1,0 +1,108 @@
+{
+  "$comment": "xray redaction corpus (v0.6). Every secret below must be absent from everything xray stores: net_requests, net_runs, net_bodies (decompressed) and the audit log. `rules` are the user's xray.redact JSONPaths; cases without rules rely on the always-on defaults.",
+  "cases": [
+    {
+      "name": "json response, default field names",
+      "request": { "method": "GET", "url": "https://api.shop.test/me" },
+      "response": {
+        "mime": "application/json",
+        "body": "{\"name\":\"Ada\",\"password\":\"corpus-pw-1\",\"accessToken\":\"corpus-at-2\",\"refresh_token\":\"corpus-rt-3\",\"apiKey\":\"corpus-ak-4\",\"client_secret\":\"corpus-cs-5\"}"
+      },
+      "secrets": ["corpus-pw-1", "corpus-at-2", "corpus-rt-3", "corpus-ak-4", "corpus-cs-5"]
+    },
+    {
+      "name": "nested objects and arrays",
+      "request": { "method": "GET", "url": "https://api.shop.test/accounts" },
+      "response": {
+        "mime": "application/json",
+        "body": "{\"accounts\":[{\"id\":1,\"auth\":{\"token\":\"corpus-nested-6\"}},{\"id\":2,\"credentials\":{\"Password\":\"corpus-nested-7\"}}]}"
+      },
+      "secrets": ["corpus-nested-6", "corpus-nested-7"]
+    },
+    {
+      "name": "json request body (login)",
+      "request": {
+        "method": "POST",
+        "url": "https://api.shop.test/login",
+        "mime": "application/json",
+        "body": "{\"email\":\"ada@shop.test\",\"password\":\"corpus-login-8\"}"
+      },
+      "response": {
+        "mime": "application/json",
+        "body": "{\"ok\":true,\"sessionId\":\"corpus-sid-9\"}"
+      },
+      "secrets": ["corpus-login-8", "corpus-sid-9"]
+    },
+    {
+      "name": "form-encoded request body",
+      "request": {
+        "method": "POST",
+        "url": "https://shop.test/session",
+        "mime": "application/x-www-form-urlencoded",
+        "body": "email=ada%40shop.test&password=corpus-form-10&csrf_token=corpus-csrf-11"
+      },
+      "response": { "mime": "text/html", "body": "<p>Welcome</p>" },
+      "secrets": ["corpus-form-10", "corpus-csrf-11"]
+    },
+    {
+      "name": "graphql variables",
+      "request": {
+        "method": "POST",
+        "url": "https://api.shop.test/graphql",
+        "mime": "application/json",
+        "body": "{\"operationName\":\"SignIn\",\"query\":\"mutation SignIn($password: String!) { signIn(password: $password) { token } }\",\"variables\":{\"email\":\"ada@shop.test\",\"password\":\"corpus-gql-12\"}}"
+      },
+      "response": {
+        "mime": "application/json",
+        "body": "{\"data\":{\"signIn\":{\"token\":\"corpus-gql-13\"}}}"
+      },
+      "secrets": ["corpus-gql-12", "corpus-gql-13"]
+    },
+    {
+      "name": "secret in the query string and fragment",
+      "request": {
+        "method": "GET",
+        "url": "https://api.shop.test/orders?page=2&access_token=corpus-qs-14&api_key=corpus-qs-15#id_token=corpus-frag-16"
+      },
+      "response": { "mime": "application/json", "body": "{\"orders\":[]}" },
+      "secrets": ["corpus-qs-14", "corpus-qs-15", "corpus-frag-16"]
+    },
+    {
+      "name": "secret in a redirect URL",
+      "request": { "method": "GET", "url": "https://shop.test/oauth/callback" },
+      "response": {
+        "status": 302,
+        "mime": "text/html",
+        "body": "",
+        "redirectURL": "https://shop.test/home?code=ok&token=corpus-redir-17"
+      },
+      "secrets": ["corpus-redir-17"]
+    },
+    {
+      "name": "html page with an embedded token (non-JSON text is hashed only)",
+      "request": { "method": "GET", "url": "https://shop.test/account" },
+      "response": {
+        "mime": "text/html",
+        "body": "<html><body><input type=\"hidden\" name=\"csrf\" value=\"corpus-html-18\"><script>window.TOKEN='corpus-html-19'</script></body></html>"
+      },
+      "secrets": ["corpus-html-18", "corpus-html-19"]
+    },
+    {
+      "name": "user-configured JSONPath for a non-default field",
+      "rules": ["$.profile.dateOfBirth", "$..taxId"],
+      "request": { "method": "GET", "url": "https://api.shop.test/profile" },
+      "response": {
+        "mime": "application/json",
+        "body": "{\"profile\":{\"name\":\"Ada\",\"dateOfBirth\":\"corpus-dob-20\"},\"billing\":{\"taxId\":\"corpus-tax-21\"}}"
+      },
+      "secrets": ["corpus-dob-20", "corpus-tax-21"]
+    },
+    {
+      "name": "value typed into a field (step title)",
+      "request": { "method": "GET", "url": "https://shop.test/login" },
+      "response": { "mime": "application/json", "body": "{}" },
+      "step": "Fill \"corpus-typed-22\" getByLabel('Password')",
+      "secrets": ["corpus-typed-22"]
+    }
+  ]
+}

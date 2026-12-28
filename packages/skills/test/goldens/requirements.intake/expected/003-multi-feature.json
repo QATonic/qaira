@@ -1,0 +1,70 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "description": "User can register a new account",
+      "type": "functional",
+      "category": "auth",
+      "priority": "P0",
+      "acceptanceCriteria": [
+        "Given an unauthenticated visitor, When they submit the registration form with valid credentials, Then an account is created and they are signed in"
+      ],
+      "sourceText": "users can register"
+    },
+    {
+      "id": "R2",
+      "description": "Registered user can log in with valid credentials",
+      "type": "functional",
+      "category": "auth",
+      "priority": "P0",
+      "acceptanceCriteria": [
+        "Given a registered user on the login page, When they submit valid credentials, Then they are authenticated and redirected to the post-login landing page",
+        "Given a registered user, When they submit invalid credentials, Then they see an error and remain on the login page"
+      ],
+      "sourceText": "log in"
+    },
+    {
+      "id": "R3",
+      "description": "User can reset their password via an email-delivered link",
+      "type": "functional",
+      "category": "auth",
+      "priority": "P1",
+      "acceptanceCriteria": [
+        "Given a user who forgot their password, When they submit their email on the reset form, Then a password-reset email is sent",
+        "Given the user clicks the reset link within its validity window, When they enter a new valid password, Then their password is updated and they can log in with it"
+      ],
+      "sourceText": "reset their password via email link"
+    },
+    {
+      "id": "R4",
+      "description": "User can delete their account",
+      "type": "functional",
+      "category": "data",
+      "priority": "P1",
+      "acceptanceCriteria": [
+        "Given an authenticated user, When they confirm account deletion, Then their account is removed and they are signed out",
+        "Given a user whose account has been deleted, When they attempt to log in, Then authentication fails"
+      ],
+      "sourceText": "delete their account"
+    }
+  ],
+  "ambiguities": [
+    {
+      "id": "A1",
+      "type": "undefined_edge_case",
+      "description": "Reset link expiry duration is not specified",
+      "suggestedClarification": "How long is a password-reset link valid?",
+      "blocksWorkflow": false
+    },
+    {
+      "id": "A2",
+      "type": "missing_data_constraint",
+      "description": "Whether account deletion is hard-delete or soft-delete (recoverable) is unspecified",
+      "suggestedClarification": "Are deleted accounts recoverable within a grace period, or permanently removed?",
+      "blocksWorkflow": false
+    }
+  ],
+  "detectedFeatureName": "auth-lifecycle",
+  "selfReportedConfidence": 0.86,
+  "reasoning": "Four distinct, independently testable auth-lifecycle requirements extracted. Two non-blocking ambiguities flagged for clarification. Confidence is high — the feature set is well-bounded by the description."
+}

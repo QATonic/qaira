@@ -1,0 +1,43 @@
+{
+  "config": {
+    "version": "1.56.0"
+  },
+  "stats": {
+    "expected": 0,
+    "unexpected": 1,
+    "flaky": 0,
+    "skipped": 0,
+    "duration": 900,
+    "startTime": "2026-10-15T12:00:00.000Z"
+  },
+  "suites": [
+    {
+      "title": "auth.spec.ts",
+      "file": "auth.spec.ts",
+      "specs": [
+        {
+          "title": "dashboard shows greeting",
+          "file": "auth.spec.ts",
+          "ok": false,
+          "tests": [
+            {
+              "expectedStatus": "passed",
+              "results": [
+                {
+                  "status": "failed",
+                  "duration": 900,
+                  "retry": 0,
+                  "attachments": [],
+                  "error": {
+                    "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveText\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator:  getByTestId('g')\nExpected: \u001b[32m\"Hello, \u001b[7mD\u001b[27memo\u001b[7m User\u001b[27m\"\u001b[39m\nReceived: \u001b[31m\"Hello, \u001b[7md\u001b[27memo\"\u001b[39m\nTimeout:  1500ms\n\nCall log:\n\u001b[2m  - Expect \"toHaveText\" with timeout 1500ms\u001b[22m\n\u001b[2m  - waiting for getByTestId('g')\u001b[22m\n\u001b[2m    5 × locator resolved to <p data-testid=\"g\">Hello, demo</p>\u001b[22m\n\u001b[2m      - unexpected value \"Hello, demo\"\u001b[22m\n",
+                    "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveText\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator:  getByTestId('g')\nExpected: \u001b[32m\"Hello, \u001b[7mD\u001b[27memo\u001b[7m User\u001b[27m\"\u001b[39m\nReceived: \u001b[31m\"Hello, \u001b[7md\u001b[27memo\"\u001b[39m\nTimeout:  1500ms\n\nCall log:\n\u001b[2m  - Expect \"toHaveText\" with timeout 1500ms\u001b[22m\n\u001b[2m  - waiting for getByTestId('g')\u001b[22m\n\u001b[2m    5 × locator resolved to <p data-testid=\"g\">Hello, demo</p>\u001b[22m\n\u001b[2m      - unexpected value \"Hello, demo\"\u001b[22m\n\n    at /project/tests/auth.spec.ts:2:142"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

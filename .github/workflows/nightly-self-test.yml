@@ -1,0 +1,67 @@
+# Qaira nightly self-test (W10-T2).
+#
+# Runs `pnpm self-test` against the sample-web-app every night to catch
+# regressions in the offline tier. The live-LLM tier is opt-in via the
+# QAIRA_SELFTEST_LIVE flag — flip this on once the project has an
+# Anthropic API key in repo secrets and a CI cost budget. Until then,
+# the offline tier alone exercises the CLI end-to-end against a real
+# (in-process) sample app and is enough to catch most regressions
+# without spending tokens.
+name: nightly self-test
+
+on:
+  schedule:
+    # Daily at 06:30 UTC — outside US/EU work hours, before most
+    # contributors wake up.
+    - cron: '30 6 * * *'
+  workflow_dispatch:
+    inputs:
+      live:
+        description: 'Run live-LLM tier (consumes Anthropic credits)'
+        required: false
+        default: 'false'
+        type: boolean
+
+permissions:
+  contents: read
+
+jobs:
+  self-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.26.2
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'pnpm'
+
+      - run: pnpm install --frozen-lockfile
+
+      - run: pnpm build
+
+      # D7: bump the audit-chain property test from 1k → 10k random
+      # sequences on the nightly run. 10k×~25 entries = ~250k random
+      # appends + verifyChain calls per night. Tightens the upper
+      # bound of detectable canonicalization bugs without paying for
+      # it on every PR (PR CI sees the default 1k).
+      - name: extended property tests (10k random sequences)
+        if: ${{ inputs.live != 'true' }}
+        env:
+          QAIRA_NIGHTLY: '1'
+        run: pnpm -F @qaira/runtime test test/unit/audit/audit-logger.property.test.ts
+
+      - name: self-test (offline)
+        if: ${{ inputs.live != 'true' }}
+        run: pnpm self-test
+
+      - name: self-test (live-LLM)
+        if: ${{ inputs.live == 'true' }}
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          QAIRA_SELFTEST_LIVE: '1'
+        run: pnpm self-test:verbose

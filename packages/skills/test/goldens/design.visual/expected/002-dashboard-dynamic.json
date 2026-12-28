@@ -1,0 +1,49 @@
+{
+  "snapshots": [
+    {
+      "id": "V1",
+      "name": "dashboard-populated",
+      "route": "/dashboard",
+      "state": "user-with-activity",
+      "setupSteps": ["Sign in as a fixture user with pinned activity", "Navigate to /dashboard"],
+      "viewports": ["desktop", "mobile"],
+      "excludeRegions": [
+        {
+          "selector": "[data-testid=\"last-login-timestamp\"]",
+          "reason": "Timestamps are inherently non-deterministic and would diff every run."
+        },
+        {
+          "selector": "[data-testid=\"activity-feed-time\"]",
+          "reason": "Per-item relative timestamps (\"3 minutes ago\") drift between runs."
+        },
+        {
+          "selector": "[data-testid=\"avatar-image\"]",
+          "reason": "Avatar service URLs include cache-busting parameters that change every render."
+        }
+      ],
+      "priority": "P0",
+      "notes": "Pin activity feed to a fixture set; freeze the system clock in the test harness so layout-affecting wrap behaviour is deterministic across runs."
+    },
+    {
+      "id": "V2",
+      "name": "dashboard-empty",
+      "route": "/dashboard",
+      "state": "no-activity-yet",
+      "setupSteps": [
+        "Sign in as a brand-new fixture user with no activity",
+        "Navigate to /dashboard"
+      ],
+      "viewports": ["desktop", "mobile"],
+      "excludeRegions": [
+        {
+          "selector": "[data-testid=\"last-login-timestamp\"]",
+          "reason": "Timestamp drifts every run."
+        }
+      ],
+      "priority": "P1",
+      "notes": "Empty-state layout differs visibly between desktop and mobile (illustration size + CTA position), so both viewports are worth capturing."
+    }
+  ],
+  "selfReportedConfidence": 0.81,
+  "reasoning": "Two snapshots cover the populated and empty dashboard states across both viewports. Three exclusions are necessary on the populated snapshot to mask non-deterministic content (timestamps, relative-time labels, cache-busted avatar URLs). The empty state has fewer dynamic elements — only the timestamp masking is needed."
+}

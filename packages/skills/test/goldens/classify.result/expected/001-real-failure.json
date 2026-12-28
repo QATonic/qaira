@@ -1,0 +1,15 @@
+{
+  "classification": {
+    "category": "real_failure",
+    "confidence": 0.92,
+    "reasoning": "Semantic assertion failure (expected \"Order #12345\" but received \"Internal Server Error\") indicates the app returned a 5xx page rather than completing the order. Two consecutive failed runs with no recent code-level retry evidence rule out flakiness; the screenshot confirms the app is in a broken state. Oracle directly violated.",
+    "suggestedAction": "create_defect",
+    "signals": [
+      "expect(...).toContainText assertion failed with semantic mismatch",
+      "Received text \"Internal Server Error\" indicates a server-side fault",
+      "Two consecutive failed runs (r10, r9) — reproducible, not flaky",
+      "Oracle (\"Confirmation page renders…\") was directly violated"
+    ]
+  },
+  "selfReportedConfidence": 0.92
+}

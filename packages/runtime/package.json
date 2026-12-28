@@ -1,0 +1,56 @@
+{
+  "name": "@qaira/runtime",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Qaira agent runtime: orchestrator, skills runner, audit, gates, MCP, storage.",
+  "license": "MIT",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./validation/worker": {
+      "types": "./dist/validation/worker.d.ts",
+      "import": "./dist/validation/worker.js"
+    },
+    "./test-helpers": {
+      "types": "./dist/test-helpers/index.d.ts",
+      "import": "./dist/test-helpers/index.js"
+    },
+    "./xray": {
+      "types": "./dist/xray/index.d.ts",
+      "import": "./dist/xray/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsup && node scripts/copy-migrations.mjs && node scripts/copy-capture-script.mjs && node scripts/copy-visual-script.mjs && node scripts/copy-axe-script.mjs && node scripts/copy-xray-scripts.mjs",
+    "test": "vitest run --configLoader runner",
+    "test:unit": "vitest run --configLoader runner test/unit",
+    "test:integration": "vitest run --configLoader runner test/integration --passWithNoTests",
+    "test:coverage": "vitest run --configLoader runner --coverage",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.40.0",
+    "@modelcontextprotocol/sdk": "^1.32.3",
+    "openai": "^4.104.0",
+    "@qaira/shared": "workspace:*",
+    "pixelmatch": "^7.2.0",
+    "pngjs": "^7.0.0",
+    "typescript": "^5.7.2",
+    "yaml": "^2.6.1",
+    "zod": "^3.23.8",
+    "zod-to-json-schema": "^3.24.0"
+  },
+  "devDependencies": {
+    "@types/pixelmatch": "^5.2.6",
+    "@types/pngjs": "^6.0.5",
+    "fast-check": "^3.23.2"
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "name": "grounding-ab",
+  "private": true,
+  "type": "module",
+  "description": "Controlled A/B harness measuring v0.5 DOM grounding (blind vs grounded web test generation).",
+  "devDependencies": {
+    "@playwright/test": "^1.61.1"
+  }
+}

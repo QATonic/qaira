@@ -1,0 +1,43 @@
+{
+  "snapshots": [
+    {
+      "id": "V1",
+      "name": "signup-empty",
+      "route": "/signup",
+      "state": "initial",
+      "setupSteps": ["Navigate to /signup"],
+      "viewports": ["desktop", "mobile"],
+      "excludeRegions": [],
+      "priority": "P1",
+      "notes": "Default empty state — only state worth capturing on mobile (other states share layout)."
+    },
+    {
+      "id": "V2",
+      "name": "signup-validation-errors",
+      "route": "/signup",
+      "state": "submitted-with-empty-fields",
+      "setupSteps": ["Navigate to /signup", "Click Submit without entering anything"],
+      "viewports": ["desktop"],
+      "excludeRegions": [],
+      "priority": "P1"
+    },
+    {
+      "id": "V3",
+      "name": "signup-email-taken-error",
+      "route": "/signup",
+      "state": "duplicate-email-error",
+      "setupSteps": [
+        "Navigate to /signup",
+        "Enter an email known to be registered: existing@qaira.test",
+        "Enter a valid password",
+        "Click Submit"
+      ],
+      "viewports": ["desktop"],
+      "excludeRegions": [],
+      "priority": "P2",
+      "notes": "Pin the duplicate email via test fixture; do not rely on production data."
+    }
+  ],
+  "selfReportedConfidence": 0.84,
+  "reasoning": "Three visual states cover the signup feature's distinct UI surfaces: empty form, validation errors, and the email-taken error. Mobile only included for the default state since the other states share layout with desktop. No exclusions needed — the page is static."
+}

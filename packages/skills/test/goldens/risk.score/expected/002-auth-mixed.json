@@ -1,0 +1,19 @@
+{
+  "perRequirement": [
+    {
+      "requirementId": "R1",
+      "level": "HIGH",
+      "factors": ["auth_or_authz", "user_data_pii", "ux_visible"],
+      "rationale": "Account creation handles PII and is the entry point to authenticated state; auth/authz minimum is HIGH."
+    },
+    {
+      "requirementId": "R2",
+      "level": "MEDIUM",
+      "factors": ["auth_or_authz"],
+      "rationale": "Password policy enforcement is part of auth but is client-side validation, not a state-changing operation."
+    }
+  ],
+  "overallLevel": "HIGH",
+  "overallRationale": "Auth flow with PII handling pulls overall risk to HIGH; password policy alone is MEDIUM but inherits the auth context.",
+  "selfReportedConfidence": 0.86
+}

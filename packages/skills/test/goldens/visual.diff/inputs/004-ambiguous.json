@@ -1,0 +1,26 @@
+{
+  "snapshotName": "dashboard-populated",
+  "route": "/dashboard",
+  "state": "user-with-activity",
+  "baselineImage": ".qaira/baselines/desktop/dashboard-populated.png",
+  "currentImage": ".qaira/runs/01HCURRENT/desktop/dashboard-populated.png",
+  "diffImage": ".qaira/diffs/01HCURRENT/desktop/dashboard-populated.png",
+  "diffStats": {
+    "pixelsChanged": 4280,
+    "totalPixels": 1024000,
+    "percentageChanged": 0.418,
+    "changedRegions": [{ "x": 200, "y": 400, "width": 320, "height": 80 }]
+  },
+  "recentChanges": {
+    "commitMessages": [
+      "Merge pull request #142 from feature/onboarding-redesign",
+      "refactor: shared layout primitives"
+    ],
+    "changedFiles": [
+      "src/layout/Container.tsx",
+      "src/layout/Stack.tsx",
+      "src/onboarding/Welcome.tsx",
+      "src/dashboard/ActivityFeed.tsx"
+    ]
+  }
+}

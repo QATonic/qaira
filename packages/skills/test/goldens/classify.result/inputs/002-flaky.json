@@ -1,0 +1,24 @@
+{
+  "testResult": {
+    "file": "tests/auth/login.spec.ts",
+    "name": "auth/login > S3: Rate limit kicks in after 5 failures",
+    "status": "failed",
+    "error": {
+      "message": "Timeout 5000ms exceeded waiting for getByTestId('rate-limit-banner')",
+      "stack": "Error: Timeout\n    at tests/auth/login.spec.ts:73:12"
+    },
+    "attachments": ["screenshots/rate-limit-S3.png"],
+    "durationMs": 5101,
+    "historicalRuns": [
+      { "runId": "r10", "status": "failed", "timestamp": "2026-05-06T11:00:00Z" },
+      { "runId": "r9", "status": "passed", "timestamp": "2026-05-05T11:00:00Z" },
+      { "runId": "r8", "status": "passed", "timestamp": "2026-05-04T11:00:00Z" },
+      { "runId": "r7", "status": "failed", "timestamp": "2026-05-03T11:00:00Z" },
+      { "runId": "r6", "status": "passed", "timestamp": "2026-05-02T11:00:00Z" }
+    ]
+  },
+  "designSpec": {
+    "scenarioId": "S3",
+    "oracle": "User sees a rate-limit message and the submit button is disabled"
+  }
+}

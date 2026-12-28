@@ -1,0 +1,32 @@
+{
+  "schemaVersion": "1.1.0",
+  "bundleId": "01J00000000000000000000001",
+  "createdAt": "2026-08-23T01:00:00.000Z",
+  "workflowId": "01J00000000000000000000000",
+  "workflowPath": "workflow.json",
+  "audit": {
+    "path": "audit.jsonl",
+    "entryCount": 0,
+    "firstEntryHash": null,
+    "lastEntryHash": null
+  },
+  "artifacts": [],
+  "files": [
+    {
+      "path": "workflow.json",
+      "kind": "workflow",
+      "sha256": "1681df5c8fd7495ee9bc23060d41ee1fd486f9435eb754da2b0af33676f1811d",
+      "sizeBytes": 396
+    },
+    {
+      "path": "audit.jsonl",
+      "kind": "audit",
+      "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+      "sizeBytes": 1
+    }
+  ],
+  "producer": {
+    "name": "compatibility-fixture",
+    "feature": "additive-minor-field"
+  }
+}

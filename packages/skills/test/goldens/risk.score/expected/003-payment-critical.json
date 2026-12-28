@@ -1,0 +1,30 @@
+{
+  "perRequirement": [
+    {
+      "requirementId": "R1",
+      "level": "CRITICAL",
+      "factors": [
+        "financial_transaction",
+        "external_integration",
+        "business_critical",
+        "ux_visible"
+      ],
+      "rationale": "Direct financial transaction against a payment gateway with irreversible charge consequences."
+    },
+    {
+      "requirementId": "R2",
+      "level": "CRITICAL",
+      "factors": ["regulatory_implication", "user_data_pii", "business_critical"],
+      "rationale": "Audit trail integrity is a regulatory requirement in a regulated domain; gaps cannot be reconstructed after the fact."
+    },
+    {
+      "requirementId": "R3",
+      "level": "MEDIUM",
+      "factors": ["external_integration", "ux_visible"],
+      "rationale": "Email delivery is best-effort and async; failure is recoverable via retry and visible to the user but not financially material."
+    }
+  ],
+  "overallLevel": "CRITICAL",
+  "overallRationale": "Two CRITICAL requirements (payment + audit trail) interact in a regulated domain; overall stays CRITICAL with no escalation needed beyond the maximum.",
+  "selfReportedConfidence": 0.91
+}

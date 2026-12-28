@@ -1,0 +1,91 @@
+{
+  "featureName": "multi-step-checkout-form",
+  "requirements": [
+    {
+      "id": "R1",
+      "description": "User completes a three-step checkout: address, shipping, review",
+      "type": "functional",
+      "category": "ui_interaction",
+      "priority": "P0",
+      "acceptanceCriteria": [
+        "Given a user with items in cart, When they complete address, shipping, and review steps in order, Then the order is placed and a confirmation page renders"
+      ],
+      "sourceText": "three-step checkout"
+    },
+    {
+      "id": "R2",
+      "description": "User can navigate back to a previous step without losing entered data",
+      "type": "functional",
+      "category": "ui_interaction",
+      "priority": "P1",
+      "acceptanceCriteria": [
+        "Given the user is on a later step, When they click Back, Then the previous step renders with the data they entered before still populated"
+      ],
+      "sourceText": "back navigation preserves data"
+    },
+    {
+      "id": "R3",
+      "description": "Each step validates its required fields before allowing progression",
+      "type": "non_functional",
+      "category": "validation",
+      "priority": "P0",
+      "acceptanceCriteria": [
+        "Given any step with empty required fields, When the user clicks Next, Then validation messages appear and the step does not advance"
+      ],
+      "sourceText": "validate before next"
+    },
+    {
+      "id": "R4",
+      "description": "Order placement on the review step triggers a payment integration call",
+      "type": "functional",
+      "category": "integration",
+      "priority": "P0",
+      "acceptanceCriteria": [
+        "Given the review step, When the user clicks Place Order, Then a payment-gateway request is issued and the user sees a result page"
+      ],
+      "sourceText": "place order calls payment"
+    }
+  ],
+  "riskScore": {
+    "perRequirement": [
+      {
+        "requirementId": "R1",
+        "level": "HIGH",
+        "factors": ["business_critical", "complex_state_machine", "ux_visible"],
+        "rationale": "Multi-step checkout is core revenue flow with state across steps."
+      },
+      {
+        "requirementId": "R2",
+        "level": "MEDIUM",
+        "factors": ["complex_state_machine", "ux_visible"],
+        "rationale": "State preservation across navigation is a known source of bugs."
+      },
+      {
+        "requirementId": "R3",
+        "level": "MEDIUM",
+        "factors": ["ux_visible"],
+        "rationale": "Validation gating is critical to prevent invalid data progressing."
+      },
+      {
+        "requirementId": "R4",
+        "level": "CRITICAL",
+        "factors": ["financial_transaction", "external_integration", "business_critical"],
+        "rationale": "Payment integration is the irreversible commit point."
+      }
+    ],
+    "overallLevel": "CRITICAL",
+    "overallRationale": "Payment integration drives overall risk to CRITICAL; multi-step state interactions compound the surface area.",
+    "selfReportedConfidence": 0.9
+  },
+  "appContext": {
+    "baseUrl": "https://shop.example.com",
+    "knownSelectors": [
+      "[data-testid=\"step-address\"]",
+      "[data-testid=\"step-shipping\"]",
+      "[data-testid=\"step-review\"]",
+      "[data-testid=\"next-button\"]",
+      "[data-testid=\"back-button\"]"
+    ],
+    "locatorPreference": ["data-testid", "role", "text"]
+  }
+}

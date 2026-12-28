@@ -1,0 +1,54 @@
+name: Feature request
+description: Suggest a capability Qaira should have.
+title: '[feat] '
+labels: ['enhancement', 'triage']
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Before filing, search the existing issues. If one already covers
+        this, +1 it instead of opening another.
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem does this solve?
+      description: What can't you do today, or what's painful?
+    validations:
+      required: true
+
+  - type: textarea
+    id: shape
+    attributes:
+      label: Rough shape of the solution
+      description: |
+        CLI surface, behavior, integration points. A worked example
+        ("I'd run `qaira foo --bar` and it would …") helps a lot.
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives you considered
+      description: |
+        Including "live with the friction" is a valid alternative —
+        helps us judge urgency.
+
+  - type: dropdown
+    id: scope
+    attributes:
+      label: Scope guess
+      options:
+        - 'Small (existing skill / new flag)'
+        - 'Medium (new command or skill)'
+        - 'Large (new MCP, new phase, schema change)'
+        - "Don't know"
+
+  - type: checkboxes
+    id: confirm
+    attributes:
+      label: Pre-flight
+      options:
+        - label: I've searched existing issues for overlap.
+          required: true

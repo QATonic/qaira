@@ -1,0 +1,116 @@
+{
+  "config": { "version": "1.49.0" },
+  "stats": {
+    "expected": 4,
+    "unexpected": 1,
+    "flaky": 1,
+    "skipped": 1,
+    "duration": 5400,
+    "startTime": "2026-05-06T12:05:00.000Z"
+  },
+  "suites": [
+    {
+      "title": "auth/login",
+      "file": "tests/auth/login.spec.ts",
+      "specs": [
+        {
+          "title": "S1: Happy path login",
+          "file": "tests/auth/login.spec.ts",
+          "ok": true,
+          "tests": [
+            {
+              "expectedStatus": "passed",
+              "results": [
+                {
+                  "status": "passed",
+                  "duration": 800,
+                  "retry": 0,
+                  "attachments": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "title": "S2: Invalid password rejected",
+          "file": "tests/auth/login.spec.ts",
+          "ok": false,
+          "tests": [
+            {
+              "expectedStatus": "passed",
+              "results": [
+                {
+                  "status": "failed",
+                  "duration": 1500,
+                  "retry": 0,
+                  "error": {
+                    "message": "Expected URL to match /login but got /dashboard",
+                    "stack": "Error: Expected URL\n    at tests/auth/login.spec.ts:24:18"
+                  },
+                  "attachments": [
+                    {
+                      "name": "screenshot",
+                      "contentType": "image/png",
+                      "path": "/abs/runs/test-results/login-S2/screenshot.png"
+                    },
+                    {
+                      "name": "trace",
+                      "contentType": "application/zip",
+                      "path": "/abs/runs/test-results/login-S2/trace.zip"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "title": "S3: Rate limit kicks in after 5 failures",
+          "file": "tests/auth/login.spec.ts",
+          "ok": true,
+          "tests": [
+            {
+              "expectedStatus": "passed",
+              "results": [
+                {
+                  "status": "failed",
+                  "duration": 1100,
+                  "retry": 0,
+                  "error": {
+                    "message": "Timeout waiting for rate-limit banner",
+                    "stack": "Error: Timeout\n    at tests/auth/login.spec.ts:42:12"
+                  },
+                  "attachments": []
+                },
+                {
+                  "status": "passed",
+                  "duration": 900,
+                  "retry": 1,
+                  "attachments": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "title": "S4: Pending feature scenario",
+          "file": "tests/auth/login.spec.ts",
+          "ok": true,
+          "tests": [
+            {
+              "expectedStatus": "skipped",
+              "results": [
+                {
+                  "status": "skipped",
+                  "duration": 0,
+                  "retry": 0,
+                  "attachments": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

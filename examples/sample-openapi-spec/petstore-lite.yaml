@@ -1,0 +1,206 @@
+openapi: 3.0.3
+info:
+  title: Qaira Sample · Petstore Lite
+  version: 0.1.0
+  description: |
+    A trimmed Petstore for exercising Qaira API testing skills
+    (design.api → write.api). Three resources, eight endpoints, just
+    enough variation in auth, error codes, and pagination to show
+    every Qaira API skill on something realistic without dragging in
+    the full Swagger Petstore.
+servers:
+  - url: http://localhost:8080/api/v1
+    description: Local sample server (not provided — the spec is the contract)
+security:
+  - bearerAuth: []
+tags:
+  - name: pets
+  - name: orders
+  - name: users
+paths:
+  /pets:
+    get:
+      tags: [pets]
+      summary: List pets
+      operationId: listPets
+      parameters:
+        - name: limit
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 100, default: 20 }
+        - name: status
+          in: query
+          schema: { $ref: '#/components/schemas/PetStatus' }
+      responses:
+        '200':
+          description: page of pets
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items, total]
+                properties:
+                  items:
+                    type: array
+                    items: { $ref: '#/components/schemas/Pet' }
+                  total: { type: integer }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+    post:
+      tags: [pets]
+      summary: Create a new pet
+      operationId: createPet
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PetCreate' }
+      responses:
+        '201':
+          description: created
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Pet' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /pets/{petId}:
+    parameters:
+      - name: petId
+        in: path
+        required: true
+        schema: { type: integer, minimum: 1 }
+    get:
+      tags: [pets]
+      summary: Fetch one pet by id
+      operationId: getPet
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Pet' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    delete:
+      tags: [pets]
+      summary: Remove a pet
+      operationId: deletePet
+      responses:
+        '204': { description: removed }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /orders:
+    post:
+      tags: [orders]
+      summary: Place an order for a pet
+      operationId: placeOrder
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/OrderCreate' }
+      responses:
+        '201':
+          description: order placed
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Order' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /orders/{orderId}:
+    parameters:
+      - name: orderId
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    get:
+      tags: [orders]
+      summary: Fetch an order
+      operationId: getOrder
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Order' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /users/me:
+    get:
+      tags: [users]
+      summary: Current user
+      operationId: getMe
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/User' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+  schemas:
+    PetStatus:
+      type: string
+      enum: [available, pending, sold]
+    Pet:
+      type: object
+      required: [id, name, status]
+      properties:
+        id: { type: integer, minimum: 1 }
+        name: { type: string, minLength: 1, maxLength: 60 }
+        tag: { type: string, nullable: true }
+        status: { $ref: '#/components/schemas/PetStatus' }
+    PetCreate:
+      type: object
+      required: [name]
+      properties:
+        name: { type: string, minLength: 1, maxLength: 60 }
+        tag: { type: string }
+        status:
+          $ref: '#/components/schemas/PetStatus'
+          default: available
+    OrderCreate:
+      type: object
+      required: [petId, quantity]
+      properties:
+        petId: { type: integer, minimum: 1 }
+        quantity: { type: integer, minimum: 1, maximum: 10 }
+    Order:
+      type: object
+      required: [id, petId, quantity, placedAt, status]
+      properties:
+        id: { type: string, format: uuid }
+        petId: { type: integer }
+        quantity: { type: integer }
+        placedAt: { type: string, format: date-time }
+        status:
+          type: string
+          enum: [placed, approved, delivered]
+    User:
+      type: object
+      required: [id, email]
+      properties:
+        id: { type: string, format: uuid }
+        email: { type: string, format: email }
+        displayName: { type: string }
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error: { type: string }
+        code: { type: string }
+  responses:
+    BadRequest:
+      description: bad request
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    Unauthorized:
+      description: missing or invalid bearer token
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    NotFound:
+      description: not found
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }

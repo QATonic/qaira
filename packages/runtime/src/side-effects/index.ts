@@ -1,0 +1,15 @@
+export {
+  createExternalOperationKey,
+  executeDurableExternalOperation,
+  ExternalOperationPreDispatchError,
+  submitRemoteExecutionCrashSafe,
+  uploadArtifactCrashSafe,
+  type DurableExternalOperationKind,
+  type DurableExternalOperationOptions,
+  type DurableExternalOperationResult,
+  type ExternalOperationAdapter,
+  type ExternalOperationFaultPoint,
+  type ExternalOperationReceipt,
+  type ExternalOperationReconciliation,
+  type ExternalOperationRequest,
+} from './external-operation.js';

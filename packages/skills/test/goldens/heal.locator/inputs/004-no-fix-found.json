@@ -1,0 +1,18 @@
+{
+  "testFile": "tests/profile/avatar.spec.ts",
+  "failingTest": {
+    "name": "profile > S2: User uploads a new avatar",
+    "failingLine": 27,
+    "locatorExpression": "page.getByTestId('avatar-upload-button')",
+    "errorMessage": "locator.click: Timeout 5000ms exceeded.\n    waiting for getByTestId('avatar-upload-button')\n    locator resolved to 0 elements"
+  },
+  "pageSnapshot": {
+    "url": "https://app.example.com/profile",
+    "html": "<main>\n  <h1>Profile</h1>\n  <p>This profile page is currently undergoing a redesign. Avatar upload is temporarily disabled.</p>\n</main>",
+    "accessibilityTree": {
+      "role": "main",
+      "children": [{ "role": "heading", "level": 1, "name": "Profile" }, { "role": "paragraph" }]
+    }
+  },
+  "locatorPreference": ["data-testid", "role", "text"]
+}

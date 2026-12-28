@@ -1,0 +1,13 @@
+{
+  "defect": {
+    "title": "[HIGH] Signup with already-registered email shows no error and hangs in loading state",
+    "body": "## Summary\nWhen a user attempts to sign up with an email address that's already registered, the form spins indefinitely instead of showing the documented \"Email already registered\" error toast. The user has no feedback that anything went wrong, and no path forward.\n\n## Steps to Reproduce\n1. Navigate to /signup\n2. Enter an email already registered\n3. Enter a valid password\n4. Submit the form\n\n## Expected Behavior\nAn error toast appears reading 'Email already registered'\n\n## Actual Behavior\nThe form sits in a loading state for 5+ seconds with no feedback\n\n## Environment\n- URL: https://staging.example.com/signup\n- Browser: chromium-1.49.0\n- OS: linux\n\n## Severity\nhigh — auth flow is broken; users with existing accounts cannot recover and abandon.\n\n## Traceability\n- Workflow: 01HMR0DEFECTSAMPLEWORKFLOW1\n- Test: tests/auth/signup.spec.ts · S2: Reject already-registered email\n- Scenario: S2\n- Requirements: R1\n\n## Attachments\n- .qaira/runs/01HMR0DEFECTSAMPLEWORKFLOW1/screenshots/signup-failure.png\n",
+    "labels": ["qaira", "auto-filed", "severity:high", "bug", "auth"],
+    "severity": "high"
+  },
+  "filed": {
+    "target": "github",
+    "success": true
+  },
+  "selfReportedConfidence": 0.88
+}

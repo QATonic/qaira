@@ -1,0 +1,13 @@
+{
+  "perRequirement": [
+    {
+      "requirementId": "R1",
+      "level": "LOW",
+      "factors": ["ux_visible"],
+      "rationale": "Read-only navigation to a static page; failure mode is a 404 or layout glitch with limited blast radius."
+    }
+  ],
+  "overallLevel": "LOW",
+  "overallRationale": "Single read-only navigation requirement with no data, integration, or auth concerns.",
+  "selfReportedConfidence": 0.93
+}

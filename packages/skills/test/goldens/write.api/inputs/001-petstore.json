@@ -1,0 +1,63 @@
+{
+  "designSpec": {
+    "featureName": "petstore-pets-api",
+    "suiteName": "petstore/pets",
+    "scenarios": [
+      {
+        "id": "S1",
+        "name": "GET /pets with valid token returns 200 + array",
+        "requirementIds": ["R1"],
+        "preconditions": ["valid bearer token"],
+        "steps": ["GET /pets with Authorization: Bearer <token>"],
+        "oracle": "Status 200 and response.body is an array of Pet objects",
+        "dataNeeds": ["valid bearer token"],
+        "priority": "P0",
+        "riskLevel": "MEDIUM",
+        "testType": "happy_path",
+        "automationSuitability": 0.95,
+        "designTechnique": "equivalence_partitioning"
+      },
+      {
+        "id": "S2",
+        "name": "GET /pets without token returns 401",
+        "requirementIds": ["R1"],
+        "preconditions": [],
+        "steps": ["GET /pets with no Authorization header"],
+        "oracle": "Status 401 and response.body matches the Error envelope",
+        "dataNeeds": ["missing auth token"],
+        "priority": "P0",
+        "riskLevel": "HIGH",
+        "testType": "negative",
+        "automationSuitability": 0.95,
+        "designTechnique": "decision_table"
+      },
+      {
+        "id": "S3",
+        "name": "POST /pets with valid body returns 201",
+        "requirementIds": ["R2"],
+        "preconditions": ["valid bearer token"],
+        "steps": ["POST /pets with body { name }"],
+        "oracle": "Status 201 and response.body.id is set",
+        "dataNeeds": ["valid bearer token", "valid Pet payload"],
+        "priority": "P0",
+        "riskLevel": "HIGH",
+        "testType": "happy_path",
+        "automationSuitability": 0.9,
+        "designTechnique": "equivalence_partitioning"
+      }
+    ],
+    "coverageNotes": {
+      "requirementCoverage": [
+        { "requirementId": "R1", "scenarioIds": ["S1", "S2"] },
+        { "requirementId": "R2", "scenarioIds": ["S3"] }
+      ],
+      "gapsIdentified": [],
+      "designTechniquesUsed": ["equivalence_partitioning", "decision_table"]
+    }
+  },
+  "apiContext": {
+    "baseUrl": "https://petstore.example.com/v1",
+    "authScheme": "bearer"
+  },
+  "testDir": "tests/api"
+}

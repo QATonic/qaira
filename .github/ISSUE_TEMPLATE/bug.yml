@@ -1,0 +1,93 @@
+name: Bug report
+description: Something Qaira does that you think it shouldn't, or doesn't do that it should.
+title: '[bug] '
+labels: ['bug', 'triage']
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for filing! A workflow ID + the output of `qaira doctor`
+        gets us 90% of the way to a fix. A minimal repro that we can
+        run against the bundled `examples/sample-web-app` is the
+        fastest path of all.
+
+  - type: input
+    id: version
+    attributes:
+      label: Qaira version
+      description: Output of `qaira --version`.
+      placeholder: '0.1.0-alpha.0'
+    validations:
+      required: true
+
+  - type: input
+    id: node
+    attributes:
+      label: Node version
+      description: Output of `node --version`.
+      placeholder: 'v20.18.1'
+    validations:
+      required: true
+
+  - type: dropdown
+    id: os
+    attributes:
+      label: OS
+      options:
+        - macOS
+        - Linux
+        - Windows
+        - Other
+    validations:
+      required: true
+
+  - type: input
+    id: workflow
+    attributes:
+      label: Workflow ID (if applicable)
+      description: From `qaira history` — helps us pull the audit slice.
+      placeholder: '01JTZ1MV7Q8X3R2WFP9D5K8YRH'
+
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened
+      description: What did you run, and what did you see?
+      placeholder: |
+        I ran `qaira test "user can sign up"` against my Next.js app and
+        got an error about ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+    validations:
+      required: true
+
+  - type: textarea
+    id: doctor
+    attributes:
+      label: '`qaira doctor` output'
+      description: Paste the full output. Redact anything sensitive.
+      render: shell
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant logs
+      description: |
+        For LLM-related bugs, run with `--verbose` (or `--debug`) and
+        paste the relevant slice. Do **not** include your API key.
+      render: shell
+
+  - type: checkboxes
+    id: confirm
+    attributes:
+      label: Pre-flight
+      options:
+        - label: I've searched existing issues for the same bug.
+          required: true
+        - label: I've redacted secrets (API keys, internal URLs, PII).
+          required: true

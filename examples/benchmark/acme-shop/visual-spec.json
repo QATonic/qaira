@@ -1,0 +1,23 @@
+{
+  "featureName": "acme-shop",
+  "snapshots": [
+    {
+      "id": "v1",
+      "name": "sign-in",
+      "route": "/",
+      "setupSteps": [],
+      "viewports": ["desktop"],
+      "excludeRegions": [],
+      "priority": "P1"
+    },
+    {
+      "id": "v2",
+      "name": "dashboard",
+      "route": "/dashboard.html",
+      "setupSteps": [],
+      "viewports": ["desktop"],
+      "excludeRegions": [],
+      "priority": "P1"
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+openapi: 3.0.3
+info:
+  title: Acme Shop API
+  version: 1.0.0
+servers:
+  - url: http://127.0.0.1:4100
+paths:
+  /api/cart:
+    get:
+      summary: The current cart
+      operationId: getCart
+      responses:
+        '200':
+          description: The items in the cart
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    items:
+                      type: object
+                      required: [sku, qty]
+                      properties:
+                        sku:
+                          type: string
+                        qty:
+                          type: integer
+                          minimum: 1

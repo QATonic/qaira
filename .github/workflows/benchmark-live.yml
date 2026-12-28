@@ -1,0 +1,75 @@
+# Live benchmark (v0.6): the seeded-app benchmark with a real model, scoring
+# classification, healing and generation quality against ground truth.
+# On demand only: provider keys are not kept in CI, so the release check runs
+# locally (`pnpm bench -- --live --provider=…`). Dispatching it here needs the
+# key as a repository secret (ANTHROPIC_API_KEY or OPENAI_API_KEY); without it
+# the run is skipped.
+# Spend is bounded by Qaira's per-workflow cost cap (llm.costAlertThreshold-
+# UsdCents, default $1) across the benchmark's handful of workflows.
+name: benchmark (live)
+
+on:
+  workflow_dispatch:
+    inputs:
+      provider:
+        description: 'Model provider'
+        required: false
+        default: 'anthropic'
+        type: choice
+        options: [anthropic, openai]
+
+permissions:
+  contents: read
+
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    env:
+      PROVIDER: ${{ inputs.provider || 'anthropic' }}
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+    steps:
+      - name: Check for a provider key
+        id: key
+        run: |
+          if [ "$PROVIDER" = "openai" ] && [ -n "$OPENAI_API_KEY" ]; then echo "ok=true" >> "$GITHUB_OUTPUT";
+          elif [ "$PROVIDER" = "anthropic" ] && [ -n "$ANTHROPIC_API_KEY" ]; then echo "ok=true" >> "$GITHUB_OUTPUT";
+          else echo "ok=false" >> "$GITHUB_OUTPUT"; echo "No $PROVIDER key in secrets; skipping."; fi
+
+      - uses: actions/checkout@v4
+        if: steps.key.outputs.ok == 'true'
+
+      - uses: pnpm/action-setup@v4
+        if: steps.key.outputs.ok == 'true'
+        with:
+          version: 10.26.2
+
+      - uses: actions/setup-node@v4
+        if: steps.key.outputs.ok == 'true'
+        with:
+          node-version: '22'
+          cache: 'pnpm'
+
+      - if: steps.key.outputs.ok == 'true'
+        run: pnpm install --frozen-lockfile
+
+      - if: steps.key.outputs.ok == 'true'
+        run: pnpm build
+
+      - name: Install the benchmark app's browser tooling
+        if: steps.key.outputs.ok == 'true'
+        working-directory: examples/benchmark/acme-shop
+        run: |
+          npm install --no-audit --no-fund
+          npx playwright install --with-deps chromium
+
+      - name: Benchmark (live)
+        if: steps.key.outputs.ok == 'true'
+        run: pnpm bench -- --live --provider="$PROVIDER"
+
+      - name: Upload benchmark results
+        if: always() && steps.key.outputs.ok == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: benchmark-live-${{ env.PROVIDER }}
+          path: benchmark-results/

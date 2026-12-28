@@ -1,0 +1,71 @@
+{
+  "designSpec": {
+    "featureName": "email-password-login",
+    "suiteName": "auth/login",
+    "scenarios": [
+      {
+        "id": "S1",
+        "name": "User logs in with valid credentials",
+        "requirementIds": ["R1"],
+        "preconditions": ["User has an active account", "User is on the login page"],
+        "steps": ["Enter the registered email", "Enter the matching password", "Submit the form"],
+        "oracle": "User is redirected to the authenticated landing page",
+        "dataNeeds": ["valid email", "matching password"],
+        "priority": "P0",
+        "riskLevel": "HIGH",
+        "testType": "happy_path",
+        "automationSuitability": 0.9,
+        "designTechnique": "equivalence_partitioning"
+      },
+      {
+        "id": "S2",
+        "name": "Login is rejected for an incorrect password",
+        "requirementIds": ["R1"],
+        "preconditions": ["User has an active account", "User is on the login page"],
+        "steps": ["Enter the registered email", "Enter an incorrect password", "Submit the form"],
+        "oracle": "User remains on the login page and sees a generic invalid-credentials message",
+        "dataNeeds": ["valid email", "incorrect password"],
+        "priority": "P0",
+        "riskLevel": "HIGH",
+        "testType": "negative",
+        "automationSuitability": 0.9,
+        "designTechnique": "decision_table"
+      },
+      {
+        "id": "S3",
+        "name": "Authenticated user revisiting the login page is redirected away",
+        "requirementIds": ["R1"],
+        "preconditions": ["User is already authenticated"],
+        "steps": [
+          "Navigate to the login page in the same session",
+          "Observe the page that renders"
+        ],
+        "oracle": "User is redirected to the authenticated landing page without seeing the login form",
+        "dataNeeds": ["active session"],
+        "priority": "P1",
+        "riskLevel": "MEDIUM",
+        "testType": "state_transition",
+        "automationSuitability": 0.85,
+        "designTechnique": "state_transition"
+      }
+    ],
+    "coverageNotes": {
+      "requirementCoverage": [{ "requirementId": "R1", "scenarioIds": ["S1", "S2", "S3"] }],
+      "gapsIdentified": [],
+      "designTechniquesUsed": ["equivalence_partitioning", "decision_table", "state_transition"]
+    }
+  },
+  "appContext": {
+    "baseUrl": "https://app.example.com",
+    "locatorPreference": ["data-testid", "role", "text"],
+    "knownSelectors": [
+      "[data-testid=\"login-email\"]",
+      "[data-testid=\"login-password\"]",
+      "[data-testid=\"login-submit\"]",
+      "[data-testid=\"login-error\"]"
+    ],
+    "pomMode": "auto",
+    "framework": "playwright"
+  },
+  "testDir": "tests"
+}

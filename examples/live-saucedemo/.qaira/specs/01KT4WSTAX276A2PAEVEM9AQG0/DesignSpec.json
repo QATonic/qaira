@@ -1,0 +1,553 @@
+{
+  "featureName": "standard-user-login",
+  "suiteName": "Standard User Login — Functional & Non-Functional Suite",
+  "scenarios": [
+    {
+      "id": "TC-001",
+      "name": "Happy path: valid credentials submitted without validation error",
+      "requirementIds": [
+        "R1"
+      ],
+      "preconditions": [
+        "User is unauthenticated",
+        "User has navigated to the application base URL (https://www.saucedemo.com)",
+        "Login page is fully rendered with username field, password field, and submit button visible"
+      ],
+      "steps": [
+        "User locates the username input field on the login page",
+        "User enters a valid standard-user username into the username field",
+        "User locates the password input field",
+        "User enters the corresponding valid password into the password field",
+        "User clicks the login submit button"
+      ],
+      "oracle": "No inline validation error message appears on the form; the form is accepted and processing begins (spinner or navigation occurs)",
+      "dataNeeds": [
+        "valid standard-user username",
+        "valid password matching the standard-user account"
+      ],
+      "priority": "P0",
+      "riskLevel": "HIGH",
+      "testType": "happy_path",
+      "automationSuitability": 0.95,
+      "designTechnique": "equivalence_partitioning",
+      "notes": "Tests the 'valid credentials' equivalence class for the login form submission. Covers R1 acceptance criterion directly."
+    },
+    {
+      "id": "TC-002",
+      "name": "Happy path: successful login redirects to products page URL",
+      "requirementIds": [
+        "R1",
+        "R2"
+      ],
+      "preconditions": [
+        "User is unauthenticated",
+        "User has navigated to the application base URL",
+        "Login page is fully rendered"
+      ],
+      "steps": [
+        "User enters a valid standard-user username into the username field",
+        "User enters the corresponding valid password into the password field",
+        "User clicks the login submit button",
+        "User observes the browser address bar after form submission completes"
+      ],
+      "oracle": "The browser URL changes to the products page path (e.g. /inventory.html); the login page is no longer displayed",
+      "dataNeeds": [
+        "valid standard-user username",
+        "valid password matching the standard-user account"
+      ],
+      "priority": "P0",
+      "riskLevel": "HIGH",
+      "testType": "happy_path",
+      "automationSuitability": 0.95,
+      "designTechnique": "state_transition",
+      "notes": "Models the state transition: [Unauthenticated / Login Page] → (submit valid credentials) → [Authenticated / Products Page]. Validates the redirect leg of the auth flow."
+    },
+    {
+      "id": "TC-003",
+      "name": "Happy path: products page content is visible after successful login",
+      "requirementIds": [
+        "R2",
+        "R3"
+      ],
+      "preconditions": [
+        "User is unauthenticated",
+        "User has navigated to the application base URL",
+        "Login page is fully rendered"
+      ],
+      "steps": [
+        "User enters a valid standard-user username into the username field",
+        "User enters the corresponding valid password into the password field",
+        "User clicks the login submit button",
+        "User waits for the products page to finish loading",
+        "User inspects the page content"
+      ],
+      "oracle": "At least one product item card or the 'Products' page heading is visible on screen; no error message, blank state, or loading spinner persists",
+      "dataNeeds": [
+        "valid standard-user username",
+        "valid password matching the standard-user account"
+      ],
+      "priority": "P0",
+      "riskLevel": "MEDIUM",
+      "testType": "happy_path",
+      "automationSuitability": 0.9,
+      "designTechnique": "equivalence_partitioning",
+      "notes": "Validates the rendering acceptance criteria for R3. Confirms the products page is not blank or in an error state after a valid login."
+    },
+    {
+      "id": "TC-004",
+      "name": "Happy path: login page renders all required form elements at base URL",
+      "requirementIds": [
+        "R4"
+      ],
+      "preconditions": [
+        "User is unauthenticated",
+        "No active session cookie is present in the browser"
+      ],
+      "steps": [
+        "User navigates directly to the application base URL (https://www.saucedemo.com)",
+        "User waits for the page to fully load",
+        "User inspects the page for the presence of form elements"
+      ],
+      "oracle": "A username input field, a password input field, and a login submit button are all visible and interactable on the page",
+      "dataNeeds": [
+        "unauthenticated browser session"
+      ],
+      "priority": "P1",
+      "riskLevel": "HIGH",
+      "testType": "happy_path",
+      "automationSuitability": 0.95,
+      "designTechnique": "equivalence_partitioning",
+      "notes": "Validates R4 acceptance criterion: the login form is the entry point for unauthenticated users. Prerequisite for all other auth scenarios."
+    },
+    {
+      "id": "TC-005",
+      "name": "Negative: login with invalid (wrong) password shows error",
+      "requirementIds": [
+        "R1"
+      ],
+      "preconditions": [
+        "User is unauthenticated",
+        "User has navigated to the login page"
+      ],
+      "steps": [
+        "User enters a valid standard-user username into the username field",
+        "User enters an incorrect password that does not match the account into the password field",
+        "User clicks the login submit button"
+      ],
+      "oracle": "An error message is displayed on the login page indicating the credentials are invalid; the user remains on the login page and is not redirected",
+      "dataNeeds": [
+        "valid standard-user username",
+        "incorrect password (does not match account)"
+      ],
+      "priority": "P0",
+      "riskLevel": "HIGH",
+      "testType": "negative",
+      "automationSuitability": 0.95,
+      "designTechnique": "equivalence_partitioning",
+      "notes": "Tests the 'invalid credentials' equivalence class. Ensures the system rejects wrong passwords with a visible error and does not grant access."
+    },
+    {
+      "id": "TC-006",
+      "name": "Negative: login with empty username field shows validation error",
+      "requirementIds": [
+        "R1"
+      ],
+      "preconditions": [
+        "User is unauthenticated",
+        "User has navigated to the login page"
+      ],
+      "steps": [
+        "User leaves the username field empty",
+        "User enters a valid password into the password field",
+        "User clicks the login submit button"
+      ],
+      "oracle": "A validation error message is displayed indicating the username is required; the user remains on the login page",
+      "dataNeeds": [
+        "empty string for username",
+        "valid password matching the standard-user account"
+      ],
+      "priority": "P0",
+      "riskLevel": "HIGH",
+      "testType": "negative",
+      "automationSuitability": 0.95,
+      "designTechnique": "equivalence_partitioning",
+      "notes": "Tests the 'empty username' equivalence class — a distinct invalid partition from wrong credentials."
+    },
+    {
+      "id": "TC-007",
+      "name": "Negative: login with empty password field shows validation error",
+      "requirementIds": [
+        "R1"
+      ],
+      "preconditions": [
+        "User is unauthenticated",
+        "User has navigated to the login page"
+      ],
+      "steps": [
+        "User enters a valid standard-user username into the username field",
+        "User leaves the password field empty",
+        "User clicks the login submit button"
+      ],
+      "oracle": "A validation error message is displayed indicating the password is required; the user remains on the login page",
+      "dataNeeds": [
+        "valid standard-user username",
+        "empty string for password"
+      ],
+      "priority": "P0",
+      "riskLevel": "HIGH",
+      "testType": "negative",
+      "automationSuitability": 0.95,
+      "designTechnique": "equivalence_partitioning",
+      "notes": "Tests the 'empty password' equivalence class. Separate from empty username to ensure each field is independently validated."
+    },
+    {
+      "id": "TC-008",
+      "name": "Negative: login with both fields empty shows validation error",
+      "requirementIds": [
+        "R1"
+      ],
+      "preconditions": [
+        "User is unauthenticated",
+        "User has navigated to the login page"
+      ],
+      "steps": [
+        "User leaves both the username and password fields empty",
+        "User clicks the login submit button"
+      ],
+      "oracle": "A validation error message is displayed; the user remains on the login page and is not redirected",
+      "dataNeeds": [
+        "empty string for username",
+        "empty string for password"
+      ],
+      "priority": "P1",
+      "riskLevel": "HIGH",
+      "testType": "negative",
+      "automationSuitability": 0.95,
+      "designTechnique": "decision_table",
+      "notes": "Decision table row: username=empty, password=empty → error. Completes the 2×2 decision table for empty/non-empty field combinations alongside TC-006 and TC-007."
+    },
+    {
+      "id": "TC-009",
+      "name": "Boundary: username field at maximum allowed length does not cause unexpected error",
+      "requirementIds": [
+        "R1"
+      ],
+      "preconditions": [
+        "User is unauthenticated",
+        "User has navigated to the login page"
+      ],
+      "steps": [
+        "User enters a username string at the maximum observable input length (e.g. fills the field to its character limit) into the username field",
+        "User enters a valid password into the password field",
+        "User clicks the login submit button"
+      ],
+      "oracle": "The application either accepts the input gracefully (showing a credential error if the value is not a valid account) or shows a clear field-length validation message; no unhandled crash, blank page, or JavaScript error is visible",
+      "dataNeeds": [
+        "username string at maximum field character limit",
+        "valid password matching the standard-user account"
+      ],
+      "priority": "P1",
+      "riskLevel": "HIGH",
+      "testType": "boundary",
+      "automationSuitability": 0.85,
+      "designTechnique": "boundary_value_analysis",
+      "notes": "Applies BVA to the username field length. The exact max length should be determined by inspecting the input's maxlength attribute or observed truncation behaviour during exploratory testing."
+    },
+    {
+      "id": "TC-010",
+      "name": "Boundary: password field at maximum allowed length does not cause unexpected error",
+      "requirementIds": [
+        "R1"
+      ],
+      "preconditions": [
+        "User is unauthenticated",
+        "User has navigated to the login page"
+      ],
+      "steps": [
+        "User enters a valid standard-user username into the username field",
+        "User enters a password string at the maximum observable input length into the password field",
+        "User clicks the login submit button"
+      ],
+      "oracle": "The application either accepts the input gracefully or shows a clear field-length validation message; no unhandled crash, blank page, or JavaScript error is visible",
+      "dataNeeds": [
+        "valid standard-user username",
+        "password string at maximum field character limit"
+      ],
+      "priority": "P1",
+      "riskLevel": "MEDIUM",
+      "testType": "boundary",
+      "automationSuitability": 0.85,
+      "designTechnique": "boundary_value_analysis",
+      "notes": "Applies BVA to the password field length. Mirrors TC-009 for the password field."
+    },
+    {
+      "id": "TC-011",
+      "name": "Unauthorized access: authenticated products page is inaccessible without login",
+      "requirementIds": [
+        "R2",
+        "R4"
+      ],
+      "preconditions": [
+        "User is unauthenticated",
+        "No active session cookie is present"
+      ],
+      "steps": [
+        "User navigates directly to the products page URL (e.g. https://www.saucedemo.com/inventory.html) without logging in",
+        "User observes the resulting page"
+      ],
+      "oracle": "The user is redirected back to the login page (or an access-denied page is shown); the products page content is not displayed to the unauthenticated user",
+      "dataNeeds": [
+        "unauthenticated browser session",
+        "direct URL to products/inventory page"
+      ],
+      "priority": "P0",
+      "riskLevel": "HIGH",
+      "testType": "negative",
+      "automationSuitability": 0.95,
+      "designTechnique": "error_guessing",
+      "notes": "Auth/authz policy mandates at least one unauthorized-access scenario. Tests that the products page is protected and cannot be accessed by bypassing the login form via direct URL navigation."
+    },
+    {
+      "id": "TC-012",
+      "name": "State transition: authenticated user cannot return to login page via browser back button",
+      "requirementIds": [
+        "R2"
+      ],
+      "preconditions": [
+        "User has successfully logged in with valid standard-user credentials",
+        "User is currently on the products page"
+      ],
+      "steps": [
+        "User clicks the browser back button",
+        "User observes the resulting page and URL"
+      ],
+      "oracle": "The user either remains on the products page or is redirected back to the products page; the login form is not re-displayed with the session still active, and the user is not left in an inconsistent state",
+      "dataNeeds": [
+        "valid standard-user username",
+        "valid password matching the standard-user account",
+        "active authenticated session"
+      ],
+      "priority": "P1",
+      "riskLevel": "HIGH",
+      "testType": "state_transition",
+      "automationSuitability": 0.8,
+      "designTechnique": "state_transition",
+      "notes": "Models the state transition: [Authenticated / Products Page] → (browser back) → expected: [Authenticated / Products Page] or [Authenticated / Login redirect]. Detects session/history management regressions."
+    },
+    {
+      "id": "TC-013",
+      "name": "Error handling: login attempt while network is degraded shows user-friendly feedback",
+      "requirementIds": [
+        "R1",
+        "R2"
+      ],
+      "preconditions": [
+        "User is unauthenticated",
+        "User has navigated to the login page",
+        "Network conditions can be simulated as offline or severely throttled (e.g. via browser DevTools)"
+      ],
+      "steps": [
+        "Simulate offline or severely degraded network conditions",
+        "User enters a valid standard-user username into the username field",
+        "User enters the corresponding valid password into the password field",
+        "User clicks the login submit button",
+        "User observes the page response"
+      ],
+      "oracle": "A user-friendly error or timeout message is displayed on the login page; the application does not crash, hang indefinitely without feedback, or show a raw browser network error",
+      "dataNeeds": [
+        "valid standard-user username",
+        "valid password matching the standard-user account",
+        "simulated offline or throttled network environment"
+      ],
+      "priority": "P1",
+      "riskLevel": "HIGH",
+      "testType": "error_handling",
+      "automationSuitability": 0.7,
+      "designTechnique": "error_guessing",
+      "notes": "Targets network/external-system failure mode per error_handling coverage rule. Automation suitability is reduced because network simulation reliability varies across environments and CI setups."
+    },
+    {
+      "id": "TC-014",
+      "name": "Negative: login with a known locked-out user account shows appropriate error",
+      "requirementIds": [
+        "R1"
+      ],
+      "preconditions": [
+        "User is unauthenticated",
+        "User has navigated to the login page",
+        "A locked-out user account exists in the system (e.g. 'locked_out_user' on saucedemo)"
+      ],
+      "steps": [
+        "User enters the locked-out account username into the username field",
+        "User enters the corresponding password into the password field",
+        "User clicks the login submit button"
+      ],
+      "oracle": "An error message is displayed indicating the account is locked or access is denied; the user is not redirected to the products page",
+      "dataNeeds": [
+        "locked-out user username",
+        "valid password for the locked-out account"
+      ],
+      "priority": "P1",
+      "riskLevel": "HIGH",
+      "testType": "negative",
+      "automationSuitability": 0.95,
+      "designTechnique": "error_guessing",
+      "notes": "QAIRA.md flags lockout logic as a risk hotspot. Saucedemo exposes a 'locked_out_user' account specifically for this scenario. Tests the locked-account equivalence class distinct from wrong-password."
+    },
+    {
+      "id": "TC-015",
+      "name": "Pairwise: combinations of username and password validity produce correct outcomes",
+      "requirementIds": [
+        "R1"
+      ],
+      "preconditions": [
+        "User is unauthenticated",
+        "User has navigated to the login page"
+      ],
+      "steps": [
+        "For each pairwise combination (valid username + valid password), (valid username + invalid password), (invalid username + valid password), (invalid username + invalid password): enter the respective values into the username and password fields and click the login submit button",
+        "Observe the outcome for each combination"
+      ],
+      "oracle": "Only the (valid username + valid password) combination results in a successful redirect to the products page; all other combinations display an error message and keep the user on the login page",
+      "dataNeeds": [
+        "valid standard-user username",
+        "valid password matching the standard-user account",
+        "invalid username (non-existent account)",
+        "invalid password (does not match any account)"
+      ],
+      "priority": "P1",
+      "riskLevel": "HIGH",
+      "testType": "negative",
+      "automationSuitability": 0.9,
+      "designTechnique": "pairwise_combinatorial",
+      "notes": "Applies pairwise combinatorial to the two binary parameters (username validity × password validity). Covers all 4 pairs efficiently and complements the individual equivalence partition tests."
+    },
+    {
+      "id": "TC-016",
+      "name": "Performance: products page reaches visually complete state within 3 seconds after login",
+      "requirementIds": [
+        "R5"
+      ],
+      "preconditions": [
+        "User is unauthenticated",
+        "User has navigated to the login page",
+        "Network conditions are standard broadband (no artificial throttling)"
+      ],
+      "steps": [
+        "User enters a valid standard-user username into the username field",
+        "User enters the corresponding valid password into the password field",
+        "User clicks the login submit button",
+        "User (or automated tool) measures the elapsed time from form submission to the products page being visually complete (product items visible, no loading spinner)"
+      ],
+      "oracle": "The products page reaches a visually complete state (product listing visible, no spinner) within 3 seconds of form submission under standard broadband conditions",
+      "dataNeeds": [
+        "valid standard-user username",
+        "valid password matching the standard-user account",
+        "standard broadband network environment",
+        "performance timing measurement capability"
+      ],
+      "priority": "P2",
+      "riskLevel": "LOW",
+      "testType": "boundary",
+      "automationSuitability": 0.7,
+      "designTechnique": "boundary_value_analysis",
+      "notes": "BVA applied to the 3-second performance threshold (boundary between acceptable and unacceptable load time). Automation suitability is reduced because performance measurements can be environment-sensitive and flaky in CI without dedicated performance tooling."
+    },
+    {
+      "id": "TC-017",
+      "name": "Exploratory charter: login page edge cases and visual/UX anomalies",
+      "requirementIds": [
+        "R1",
+        "R3",
+        "R4"
+      ],
+      "preconditions": [
+        "User is unauthenticated",
+        "Access to the application in a modern browser"
+      ],
+      "steps": [
+        "Charter: Spend time exploring the login page for unexpected behaviours — including but not limited to: submitting the form via keyboard (Enter key), pasting credentials, special characters in fields, rapid repeated submissions, password field masking toggle (if present), and page behaviour on mobile viewport sizes",
+        "Document any anomalies, unexpected error messages, layout breaks, or accessibility issues observed"
+      ],
+      "oracle": "No unhandled exceptions, layout breaks, or security-relevant information leakage (e.g. stack traces, internal error codes) are observed; all interactions produce predictable, user-friendly outcomes",
+      "dataNeeds": [
+        "valid standard-user username",
+        "valid password matching the standard-user account",
+        "special character strings",
+        "very long strings",
+        "mobile viewport configuration"
+      ],
+      "priority": "P2",
+      "riskLevel": "MEDIUM",
+      "testType": "happy_path",
+      "automationSuitability": 0.3,
+      "designTechnique": "exploratory_charter",
+      "notes": "Used sparingly per guidelines. Targets UX edge cases and visual anomalies not easily captured by structured techniques. Low automation suitability by nature — intended for manual exploratory sessions."
+    }
+  ],
+  "coverageNotes": {
+    "requirementCoverage": [
+      {
+        "requirementId": "R1",
+        "scenarioIds": [
+          "TC-001",
+          "TC-005",
+          "TC-006",
+          "TC-007",
+          "TC-008",
+          "TC-009",
+          "TC-010",
+          "TC-013",
+          "TC-014",
+          "TC-015",
+          "TC-017"
+        ]
+      },
+      {
+        "requirementId": "R2",
+        "scenarioIds": [
+          "TC-002",
+          "TC-011",
+          "TC-012",
+          "TC-013"
+        ]
+      },
+      {
+        "requirementId": "R3",
+        "scenarioIds": [
+          "TC-003",
+          "TC-017"
+        ]
+      },
+      {
+        "requirementId": "R4",
+        "scenarioIds": [
+          "TC-004",
+          "TC-011"
+        ]
+      },
+      {
+        "requirementId": "R5",
+        "scenarioIds": [
+          "TC-016"
+        ]
+      }
+    ],
+    "gapsIdentified": [
+      "No explicit test for session cookie/token persistence after login (e.g. page refresh while authenticated) — relevant to R2 but requires session inspection capability beyond pure UI observation.",
+      "No test for concurrent/parallel login attempts from the same account — relevant to R1 but out of scope for a single-user UI test suite without backend coordination.",
+      "No test for login page behaviour when the application server is completely unavailable (5xx response) — TC-013 covers degraded network but not server-side errors specifically.",
+      "Performance baseline for TC-016 is environment-dependent; a dedicated performance test run with controlled network conditions is recommended to complement this scenario.",
+      "No accessibility (a11y) coverage for the login form (keyboard navigation, screen reader labels, ARIA attributes) — recommended as a separate a11y audit charter."
+    ],
+    "designTechniquesUsed": [
+      "equivalence_partitioning",
+      "boundary_value_analysis",
+      "decision_table",
+      "state_transition",
+      "pairwise_combinatorial",
+      "error_guessing",
+      "exploratory_charter"
+    ]
+  }
+}

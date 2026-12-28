@@ -1,0 +1,9 @@
+node_modules
+dist
+coverage
+pnpm-lock.yaml
+*.tsbuildinfo
+.qaira
+
+# Rendered prompts compared byte for byte by prompt-snapshots.test.ts
+packages/skills/test/prompt-snapshots

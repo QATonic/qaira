@@ -1,0 +1,26 @@
+{
+  "source": "exploratory_finding",
+  "context": {
+    "workflowId": "01HMR0DEFECTSAMPLEWORKFLOW2",
+    "requirementIds": [],
+    "findingDescription": "Double-clicking the Submit button triggers two POST requests to /api/v1/users",
+    "reproSteps": [
+      "Navigate to /signup",
+      "Fill the form with a valid email and password",
+      "Quickly double-click the Submit button"
+    ],
+    "expectedBehavior": "Submit button disables immediately on first click; only one request fires",
+    "actualBehavior": "Two POST /api/v1/users requests fire; the second returns 409 Conflict",
+    "severity": "medium",
+    "attachments": [],
+    "environment": {
+      "url": "http://localhost:5173/signup",
+      "browser": "chromium-1.49.0",
+      "os": "darwin"
+    }
+  },
+  "target": {
+    "integration": "stdout",
+    "labels": []
+  }
+}

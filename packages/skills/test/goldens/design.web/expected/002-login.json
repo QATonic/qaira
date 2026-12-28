@@ -1,0 +1,104 @@
+{
+  "designSpec": {
+    "featureName": "email-password-login",
+    "suiteName": "auth/login",
+    "scenarios": [
+      {
+        "id": "S1",
+        "name": "User logs in with valid credentials",
+        "requirementIds": ["R1"],
+        "preconditions": ["User has an active account", "User is on the login page"],
+        "steps": ["Enter the registered email", "Enter the matching password", "Submit the form"],
+        "oracle": "User is redirected to the authenticated landing page and a session cookie is established",
+        "dataNeeds": ["valid email", "matching password"],
+        "priority": "P0",
+        "riskLevel": "HIGH",
+        "testType": "happy_path",
+        "automationSuitability": 0.9,
+        "designTechnique": "equivalence_partitioning"
+      },
+      {
+        "id": "S2",
+        "name": "Login is rejected for an incorrect password",
+        "requirementIds": ["R1"],
+        "preconditions": ["User has an active account", "User is on the login page"],
+        "steps": ["Enter the registered email", "Enter an incorrect password", "Submit the form"],
+        "oracle": "User remains on the login page and sees a generic invalid-credentials message that does not disclose which field is wrong",
+        "dataNeeds": ["valid email", "incorrect password"],
+        "priority": "P0",
+        "riskLevel": "HIGH",
+        "testType": "negative",
+        "automationSuitability": 0.9,
+        "designTechnique": "decision_table"
+      },
+      {
+        "id": "S3",
+        "name": "Sixth consecutive failed login is rate-limited",
+        "requirementIds": ["R2"],
+        "preconditions": ["User has just failed login five times within ten minutes"],
+        "steps": ["Submit a sixth attempt with any credentials", "Observe the response"],
+        "oracle": "User sees a rate-limit message and the submit button is disabled for the lockout window",
+        "dataNeeds": ["account with five recent failures", "any credentials"],
+        "priority": "P0",
+        "riskLevel": "HIGH",
+        "testType": "boundary",
+        "automationSuitability": 0.8,
+        "designTechnique": "boundary_value_analysis"
+      },
+      {
+        "id": "S4",
+        "name": "Authenticated user revisiting the login page is redirected away",
+        "requirementIds": ["R1"],
+        "preconditions": ["User is already authenticated"],
+        "steps": [
+          "Navigate to the login page in the same session",
+          "Observe the page that renders"
+        ],
+        "oracle": "User is redirected to the authenticated landing page without seeing the login form",
+        "dataNeeds": ["active session"],
+        "priority": "P1",
+        "riskLevel": "MEDIUM",
+        "testType": "state_transition",
+        "automationSuitability": 0.85,
+        "designTechnique": "state_transition"
+      },
+      {
+        "id": "S5",
+        "name": "Network failure during login surfaces a recoverable error",
+        "requirementIds": ["R1"],
+        "preconditions": ["User is on the login page", "Network is intermittent"],
+        "steps": [
+          "Enter valid credentials",
+          "Submit while the network is mocked to fail",
+          "Observe error",
+          "Retry after network recovers"
+        ],
+        "oracle": "First attempt shows a recoverable error; retry results in a successful login",
+        "dataNeeds": ["valid credentials", "network failure mock"],
+        "priority": "P2",
+        "riskLevel": "MEDIUM",
+        "testType": "error_handling",
+        "automationSuitability": 0.7,
+        "designTechnique": "error_guessing"
+      }
+    ],
+    "coverageNotes": {
+      "requirementCoverage": [
+        { "requirementId": "R1", "scenarioIds": ["S1", "S2", "S4", "S5"] },
+        { "requirementId": "R2", "scenarioIds": ["S3"] }
+      ],
+      "gapsIdentified": [
+        "Lockout-window expiry behavior is not covered — needs clarification on whether the counter resets after the window"
+      ],
+      "designTechniquesUsed": [
+        "equivalence_partitioning",
+        "decision_table",
+        "boundary_value_analysis",
+        "state_transition",
+        "error_guessing"
+      ]
+    }
+  },
+  "selfReportedConfidence": 0.87,
+  "reasoning": "Five scenarios cover both requirements with happy/negative/boundary/state-transition/error variety; lockout-window expiry flagged as a gap."
+}

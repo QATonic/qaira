@@ -1,0 +1,31 @@
+{
+  "name": "@qaira/shared",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Shared types, schemas, and utilities for Qaira.",
+  "license": "MIT",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsup",
+    "test": "vitest run --configLoader runner",
+    "test:unit": "vitest run --configLoader runner test/unit",
+    "test:integration": "vitest run --configLoader runner test/integration --passWithNoTests",
+    "test:coverage": "vitest run --configLoader runner --coverage",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "ulid": "^2.3.0",
+    "zod": "^3.23.8"
+  }
+}

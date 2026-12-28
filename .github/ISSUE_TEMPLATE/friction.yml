@@ -1,0 +1,39 @@
+name: Friction report (beta)
+description: Something that wasn't a bug and wasn't a feature gap, but slowed you down.
+title: '[friction] '
+labels: ['friction', 'beta', 'triage']
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Friction reports are gold during beta — the things that
+        *technically work* but waste a minute every time. Confusing
+        error messages, missing nudges, surprising defaults, awkward
+        flag combos. Tell us about them.
+
+  - type: textarea
+    id: scenario
+    attributes:
+      label: What were you trying to do?
+    validations:
+      required: true
+
+  - type: textarea
+    id: friction
+    attributes:
+      label: What slowed you down?
+      description: The specific friction — be concrete.
+    validations:
+      required: true
+
+  - type: textarea
+    id: ideal
+    attributes:
+      label: What would have felt right?
+      description: A nudge, a better default, a clearer error, an extra command — anything.
+
+  - type: input
+    id: time-cost
+    attributes:
+      label: Roughly how long did it cost you?
+      placeholder: '~5 minutes hunting for the right flag'

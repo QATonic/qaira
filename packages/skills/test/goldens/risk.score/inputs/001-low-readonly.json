@@ -1,0 +1,19 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "description": "User can view a static About page",
+      "type": "functional",
+      "category": "navigation",
+      "priority": "P3",
+      "acceptanceCriteria": [
+        "Given the homepage, When the user clicks the About link, Then they see the About page rendered with the correct heading"
+      ],
+      "sourceText": "show an about page"
+    }
+  ],
+  "projectContext": {
+    "riskHotspots": [],
+    "domainSensitivity": "low"
+  }
+}

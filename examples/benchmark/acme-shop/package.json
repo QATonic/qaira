@@ -1,0 +1,10 @@
+{
+  "name": "acme-shop-benchmark",
+  "private": true,
+  "type": "module",
+  "description": "Seeded application for the Qaira benchmark harness (pnpm bench)",
+  "devDependencies": {
+    "@axe-core/playwright": "^4.10.0",
+    "@playwright/test": "^1.60.0"
+  }
+}

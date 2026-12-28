@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Qaira Sample · Todos</title>
+    <link rel="stylesheet" href="/style.css" />
+  </head>
+  <body>
+    <main class="card wide">
+      <header>
+        <h1 data-testid="page-title" id="todos-title">Your todos</h1>
+        <span data-testid="user-email" id="user-email"></span>
+        <button id="logout" data-testid="logout">Sign out</button>
+      </header>
+      <form id="todo-form" data-testid="todo-form">
+        <input
+          type="text"
+          name="title"
+          data-testid="todo-input"
+          placeholder="What needs doing?"
+          required
+        />
+        <button type="submit" data-testid="todo-add">Add</button>
+      </form>
+      <ul id="todo-list" data-testid="todo-list"></ul>
+      <p id="status" data-testid="todos-status" role="status" aria-live="polite"></p>
+    </main>
+    <script src="/todos.js" type="module"></script>
+  </body>
+</html>

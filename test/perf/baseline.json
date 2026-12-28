@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "seed": "qaira-perf-v1",
+  "entries": {
+    "win32-x64-node24": {
+      "recordedAt": "2026-08-23T13:55:20.165Z",
+      "nodeVersion": "24.15.0",
+      "platform": "win32",
+      "arch": "x64",
+      "samples": {
+        "startup": 7,
+        "audit": 3000
+      },
+      "metrics": {
+        "cliAttributableMs": 17.57,
+        "auditAppendP99Ms": 4.08,
+        "workflowPeakRssMb": 104.88
+      }
+    },
+    "linux-x64-node22": {
+      "recordedAt": "2026-12-06T00:00:00.000Z",
+      "nodeVersion": "22.23.5",
+      "platform": "linux",
+      "arch": "x64",
+      "source": "Worst of 10 GitHub ubuntu-latest CI runs (47335856373..47551515295, 2026-12-03..05); worst rather than median because hosted-runner disk noise spreads audit p99 1.13-3.91 ms",
+      "samples": {
+        "startup": 7,
+        "audit": 3000
+      },
+      "metrics": {
+        "cliAttributableMs": 25.6,
+        "auditAppendP99Ms": 3.91
+      }
+    }
+  }
+}

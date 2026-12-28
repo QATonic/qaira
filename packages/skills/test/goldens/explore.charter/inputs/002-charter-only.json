@@ -1,0 +1,7 @@
+{
+  "url": "https://demo.example.com/dashboard",
+  "duration": 180,
+  "focus": "dashboard widgets",
+  "riskHotspots": [],
+  "knownBugs": []
+}

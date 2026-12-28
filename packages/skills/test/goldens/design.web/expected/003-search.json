@@ -1,0 +1,97 @@
+{
+  "designSpec": {
+    "featureName": "product-search",
+    "suiteName": "catalog/search",
+    "scenarios": [
+      {
+        "id": "S1",
+        "name": "Searching for a common keyword returns a ranked, non-empty result list",
+        "requirementIds": ["R1"],
+        "preconditions": ["Catalog has multiple products matching the keyword"],
+        "steps": [
+          "Open the catalog page",
+          "Enter a keyword that matches multiple products",
+          "Press Search"
+        ],
+        "oracle": "Results render in relevance order with the closest match first",
+        "dataNeeds": ["keyword matching multiple products"],
+        "priority": "P0",
+        "riskLevel": "MEDIUM",
+        "testType": "happy_path",
+        "automationSuitability": 0.85,
+        "designTechnique": "equivalence_partitioning"
+      },
+      {
+        "id": "S2",
+        "name": "Searching for a keyword with no matches shows the empty state",
+        "requirementIds": ["R3"],
+        "preconditions": ["Catalog has no products matching the keyword"],
+        "steps": [
+          "Open the catalog page",
+          "Enter a keyword that matches no products",
+          "Press Search"
+        ],
+        "oracle": "An empty-state message is shown with suggested next actions and no result rows render",
+        "dataNeeds": ["keyword that matches nothing in the catalog"],
+        "priority": "P2",
+        "riskLevel": "LOW",
+        "testType": "negative",
+        "automationSuitability": 0.9,
+        "designTechnique": "decision_table"
+      },
+      {
+        "id": "S3",
+        "name": "Search input truncates at the 100-character boundary",
+        "requirementIds": ["R2"],
+        "preconditions": ["User is on the catalog page"],
+        "steps": [
+          "Type 99 characters into the search box and confirm they all appear",
+          "Type a 100th character and confirm it appears",
+          "Type a 101st character and observe the result"
+        ],
+        "oracle": "The 101st character is not added; a hint is shown indicating the 100-character limit",
+        "dataNeeds": ["string of 101 characters"],
+        "priority": "P2",
+        "riskLevel": "LOW",
+        "testType": "boundary",
+        "automationSuitability": 0.95,
+        "designTechnique": "boundary_value_analysis"
+      },
+      {
+        "id": "S4",
+        "name": "Special characters in the query are handled without breaking the page",
+        "requirementIds": ["R1"],
+        "preconditions": ["User is on the catalog page"],
+        "steps": [
+          "Enter a keyword containing special characters such as quotes or angle brackets",
+          "Press Search"
+        ],
+        "oracle": "Page renders without script execution or layout breakage; results either render or empty state shows",
+        "dataNeeds": ["keyword with special and HTML-reserved characters"],
+        "priority": "P1",
+        "riskLevel": "MEDIUM",
+        "testType": "negative",
+        "automationSuitability": 0.85,
+        "designTechnique": "error_guessing"
+      }
+    ],
+    "coverageNotes": {
+      "requirementCoverage": [
+        { "requirementId": "R1", "scenarioIds": ["S1", "S4"] },
+        { "requirementId": "R2", "scenarioIds": ["S3"] },
+        { "requirementId": "R3", "scenarioIds": ["S2"] }
+      ],
+      "gapsIdentified": [
+        "Search performance under large catalogs is not covered — defer to a non-functional load suite"
+      ],
+      "designTechniquesUsed": [
+        "equivalence_partitioning",
+        "decision_table",
+        "boundary_value_analysis",
+        "error_guessing"
+      ]
+    }
+  },
+  "selfReportedConfidence": 0.82,
+  "reasoning": "Four scenarios cover all three requirements with happy/negative/boundary/error variety; load testing is intentionally out of scope here."
+}

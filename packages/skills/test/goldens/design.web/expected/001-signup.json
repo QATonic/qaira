@@ -1,0 +1,94 @@
+{
+  "designSpec": {
+    "featureName": "email-password-signup",
+    "suiteName": "auth/signup",
+    "scenarios": [
+      {
+        "id": "S1",
+        "name": "User signs up successfully with valid email and strong password",
+        "requirementIds": ["R1"],
+        "preconditions": ["User is on the signup page", "Email is not registered"],
+        "steps": [
+          "Enter a unique valid email",
+          "Enter a password meeting policy requirements",
+          "Submit the form"
+        ],
+        "oracle": "User is redirected to the authenticated landing page and a session is established",
+        "dataNeeds": ["unique valid email", "password meeting policy"],
+        "priority": "P0",
+        "riskLevel": "HIGH",
+        "testType": "happy_path",
+        "automationSuitability": 0.85,
+        "designTechnique": "equivalence_partitioning"
+      },
+      {
+        "id": "S2",
+        "name": "Signup is rejected for an already-registered email",
+        "requirementIds": ["R1"],
+        "preconditions": ["User is on the signup page", "Email is already registered"],
+        "steps": ["Enter an email already in use", "Enter a valid password", "Submit the form"],
+        "oracle": "User remains on the signup page and sees an error indicating the email is taken",
+        "dataNeeds": ["pre-existing registered email", "valid password"],
+        "priority": "P0",
+        "riskLevel": "HIGH",
+        "testType": "negative",
+        "automationSuitability": 0.85,
+        "designTechnique": "decision_table"
+      },
+      {
+        "id": "S3",
+        "name": "Password below minimum length is rejected with inline validation",
+        "requirementIds": ["R2"],
+        "preconditions": ["User is on the signup page"],
+        "steps": [
+          "Enter a valid email",
+          "Enter a password one character below the minimum length",
+          "Attempt to submit"
+        ],
+        "oracle": "Form does not submit; an inline validation message appears under the password field",
+        "dataNeeds": ["valid email", "password just below minimum length"],
+        "priority": "P1",
+        "riskLevel": "MEDIUM",
+        "testType": "boundary",
+        "automationSuitability": 0.9,
+        "designTechnique": "boundary_value_analysis"
+      },
+      {
+        "id": "S4",
+        "name": "Network failure during signup surfaces a recoverable error",
+        "requirementIds": ["R1"],
+        "preconditions": ["User is on the signup page", "Network is intermittent"],
+        "steps": [
+          "Enter a valid email and password",
+          "Submit while network is mocked to fail",
+          "Observe the error message",
+          "Retry submission after network recovers"
+        ],
+        "oracle": "First attempt shows a recoverable error; retry results in a successful signup",
+        "dataNeeds": ["valid email", "valid password", "network failure mock"],
+        "priority": "P2",
+        "riskLevel": "MEDIUM",
+        "testType": "error_handling",
+        "automationSuitability": 0.7,
+        "designTechnique": "error_guessing"
+      }
+    ],
+    "coverageNotes": {
+      "requirementCoverage": [
+        { "requirementId": "R1", "scenarioIds": ["S1", "S2", "S4"] },
+        { "requirementId": "R2", "scenarioIds": ["S3"] }
+      ],
+      "gapsIdentified": [
+        "No scenario for password upper-bound length or special-character handling — pending policy clarification"
+      ],
+      "designTechniquesUsed": [
+        "equivalence_partitioning",
+        "decision_table",
+        "boundary_value_analysis",
+        "error_guessing"
+      ]
+    }
+  },
+  "selfReportedConfidence": 0.84,
+  "reasoning": "Four scenarios cover both requirements with happy/negative/boundary/error_handling variety. One known gap pending password policy clarification."
+}

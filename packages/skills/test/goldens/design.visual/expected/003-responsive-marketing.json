@@ -1,0 +1,39 @@
+{
+  "snapshots": [
+    {
+      "id": "V1",
+      "name": "home-desktop",
+      "route": "/",
+      "state": "default",
+      "setupSteps": ["Navigate to /"],
+      "viewports": ["desktop"],
+      "excludeRegions": [],
+      "priority": "P0",
+      "notes": "Three-column features grid; canonical desktop layout."
+    },
+    {
+      "id": "V2",
+      "name": "home-tablet",
+      "route": "/",
+      "state": "default",
+      "setupSteps": ["Navigate to /"],
+      "viewports": ["tablet"],
+      "excludeRegions": [],
+      "priority": "P1",
+      "notes": "Tablet breakpoint shows two-column grid; layout-distinct from both desktop and mobile."
+    },
+    {
+      "id": "V3",
+      "name": "home-mobile-stacked",
+      "route": "/",
+      "state": "default",
+      "setupSteps": ["Navigate to /"],
+      "viewports": ["mobile"],
+      "excludeRegions": [],
+      "priority": "P0",
+      "notes": "Mobile collapses the features grid to a single stacked column — the responsive behaviour R2 explicitly asks for. Critical baseline."
+    }
+  ],
+  "selfReportedConfidence": 0.86,
+  "reasoning": "Three snapshots, one per viewport, since R2 explicitly asks about responsive behaviour visible at each breakpoint. Each viewport produces a layout-distinct rendering (three-col → two-col → one-col). No exclusions — the marketing page is static content."
+}

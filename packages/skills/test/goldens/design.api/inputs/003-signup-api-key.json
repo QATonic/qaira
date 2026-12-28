@@ -1,0 +1,77 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "description": "Service partners can create end-user accounts via API key",
+      "type": "functional",
+      "category": "auth",
+      "priority": "P0",
+      "acceptanceCriteria": [
+        "Given a valid X-API-Key, When POST /accounts with valid body, Then 201 + new account"
+      ],
+      "sourceText": "create account"
+    },
+    {
+      "id": "R2",
+      "description": "Email field is validated against a strict format",
+      "type": "non_functional",
+      "category": "validation",
+      "priority": "P0",
+      "acceptanceCriteria": [
+        "Given a payload with email='not-an-email', When POST /accounts, Then 422 with field error"
+      ],
+      "sourceText": "email format"
+    },
+    {
+      "id": "R3",
+      "description": "Password must meet length and character class policy",
+      "type": "non_functional",
+      "category": "security",
+      "priority": "P0",
+      "acceptanceCriteria": [
+        "Given a 7-char password, When POST /accounts, Then 422 with password policy error"
+      ],
+      "sourceText": "password policy"
+    }
+  ],
+  "riskScore": {
+    "perRequirement": [
+      {
+        "requirementId": "R1",
+        "level": "HIGH",
+        "factors": ["auth_or_authz", "user_data_pii"],
+        "rationale": "creates auth-bound persisted state"
+      },
+      {
+        "requirementId": "R2",
+        "level": "MEDIUM",
+        "factors": ["user_data_pii"],
+        "rationale": "input validation on PII"
+      },
+      {
+        "requirementId": "R3",
+        "level": "HIGH",
+        "factors": ["auth_or_authz"],
+        "rationale": "credential strength"
+      }
+    ],
+    "overallLevel": "HIGH",
+    "overallRationale": "auth-bound writes with PII",
+    "selfReportedConfidence": 0.87
+  },
+  "featureName": "signup-accounts-api",
+  "apiContext": {
+    "baseUrl": "https://accounts.example.com/v2",
+    "authScheme": "api_key",
+    "endpoints": [
+      {
+        "path": "/accounts",
+        "method": "POST",
+        "operationId": "createAccount",
+        "summary": "Create an account",
+        "authRequired": true,
+        "tags": ["accounts"]
+      }
+    ]
+  }
+}

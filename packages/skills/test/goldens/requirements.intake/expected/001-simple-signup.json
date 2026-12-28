@@ -1,0 +1,46 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "description": "User can submit a signup form with email and password",
+      "type": "functional",
+      "category": "auth",
+      "priority": "P0",
+      "acceptanceCriteria": [
+        "Given a new visitor on the signup page, When they enter a valid email and password and submit, Then a new account is created and the user is redirected to a logged-in landing page",
+        "Given a visitor enters an email already registered, When they submit, Then they see an error message indicating the email is taken"
+      ],
+      "sourceText": "user can sign up with email and password"
+    },
+    {
+      "id": "R2",
+      "description": "Password must meet strength requirements",
+      "type": "non_functional",
+      "category": "security",
+      "priority": "P1",
+      "acceptanceCriteria": [
+        "Given the signup form, When the user enters a password shorter than the minimum length, Then a validation error appears and the form does not submit"
+      ],
+      "sourceText": "password"
+    }
+  ],
+  "ambiguities": [
+    {
+      "id": "A1",
+      "type": "missing_data_constraint",
+      "description": "Password strength rules are not specified",
+      "suggestedClarification": "What is the minimum password length, and are special characters required?",
+      "blocksWorkflow": false
+    },
+    {
+      "id": "A2",
+      "type": "undefined_edge_case",
+      "description": "Email verification flow is not specified",
+      "suggestedClarification": "Is email verification required before account activation?",
+      "blocksWorkflow": false
+    }
+  ],
+  "detectedFeatureName": "email-password-signup",
+  "selfReportedConfidence": 0.78,
+  "reasoning": "Two requirements extracted: the core signup flow (functional) and password strength (non-functional inferred from common practice). Ambiguities flagged for unstated constraints, but neither blocks design — sensible defaults can be assumed."
+}

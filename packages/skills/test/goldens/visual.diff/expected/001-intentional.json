@@ -1,0 +1,10 @@
+{
+  "classification": {
+    "verdict": "intentional",
+    "confidence": 0.92,
+    "reasoning": "The single 1280×96 changed region sits at the top of the viewport — exactly the header band — and the most recent commit message reads \"redesign(header): swap logo lockup + tighten nav padding\". Two of the three files in that commit are Header.tsx + Header.module.css. The diff magnitude (1.8% of pixels) is consistent with a layout change confined to the header rather than a layout cascade. No clipping or overlap visible elsewhere.",
+    "affectedAreas": ["site header", "logo lockup", "navigation padding"],
+    "suggestedAction": "auto_update_baseline"
+  },
+  "selfReportedConfidence": 0.92
+}

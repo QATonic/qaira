@@ -1,0 +1,15 @@
+{
+  "classification": {
+    "category": "flaky",
+    "confidence": 0.83,
+    "reasoning": "Historical pattern oscillates between pass and fail across the last five runs (3 passed, 2 failed) with no apparent code-level cause. The error is a timing-style timeout waiting for a UI banner — consistent with race conditions in rate-limit window calculations. Selector itself is unchanged.",
+    "suggestedAction": "retry",
+    "signals": [
+      "Historical runs alternate pass/fail (r6 pass, r7 fail, r8 pass, r9 pass, r10 fail)",
+      "Error is a timeout waiting on a UI banner — timing/race symptom",
+      "Same testId-based locator passed in r9 and r8, so DOM is unchanged",
+      "Duration close to the timeout budget — typical of a tight race"
+    ]
+  },
+  "selfReportedConfidence": 0.83
+}

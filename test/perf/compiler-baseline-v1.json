@@ -1,0 +1,62 @@
+{
+  "version": 1,
+  "seed": "qaira-perf-v1",
+  "workload": {
+    "id": "compiler-workflow-v1",
+    "seed": "qaira-perf-v1",
+    "validationProfile": "playwright-strict-v1",
+    "requirements": 30,
+    "scenarios": 60,
+    "generatedBytes": 91377,
+    "samples": 3,
+    "aggregation": "max"
+  },
+  "entries": {
+    "win32-x64-node24": {
+      "recordedAt": "2026-09-03T18:01:10.256Z",
+      "nodeVersion": "24.15.0",
+      "platform": "win32",
+      "arch": "x64",
+      "compilerVersion": "5.9.3",
+      "workload": {
+        "id": "compiler-workflow-v1",
+        "seed": "qaira-perf-v1",
+        "validationProfile": "playwright-strict-v1",
+        "requirements": 30,
+        "scenarios": 60,
+        "generatedBytes": 91377,
+        "samples": 3,
+        "aggregation": "max",
+        "sourceSha256": "67818e59385b3bba7900bc46359ff957e91260ee115b68bd81f45d83e2137f23",
+        "declarationsSha256": "6e2754197785f554d4874717007a5b4c39660818e2613d11039ede6516f6f1de"
+      },
+      "trialPeakRssMb": [175.6953125, 175.74609375, 175.8203125],
+      "metrics": {
+        "workflowPeakRssMb": 175.8203125
+      }
+    },
+    "linux-x64-node22": {
+      "recordedAt": "2026-12-06T00:00:00.000Z",
+      "nodeVersion": "22.23.5",
+      "platform": "linux",
+      "arch": "x64",
+      "source": "Worst of 10 GitHub ubuntu-latest CI runs (47335856373..47551515295, 2026-12-03..05); worst rather than median because hosted-runner disk noise spreads audit p99 1.13-3.91 ms; peak RSS 313.78-322.78 MB; CI prints only the max of the 3 trials",
+      "compilerVersion": "5.9.3",
+      "workload": {
+        "id": "compiler-workflow-v1",
+        "seed": "qaira-perf-v1",
+        "validationProfile": "playwright-strict-v1",
+        "requirements": 30,
+        "scenarios": 60,
+        "generatedBytes": 91377,
+        "samples": 3,
+        "aggregation": "max",
+        "sourceSha256": "67818e59385b3bba7900bc46359ff957e91260ee115b68bd81f45d83e2137f23",
+        "declarationsSha256": "6e2754197785f554d4874717007a5b4c39660818e2613d11039ede6516f6f1de"
+      },
+      "metrics": {
+        "workflowPeakRssMb": 322.78
+      }
+    }
+  }
+}

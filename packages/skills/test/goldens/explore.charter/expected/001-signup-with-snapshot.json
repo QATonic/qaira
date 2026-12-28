@@ -1,0 +1,145 @@
+{
+  "charter": {
+    "mission": "Probe the staging signup flow for input-handling, auth, and recovery bugs while avoiding the known Safari password-meter issue.",
+    "areasToProbe": [
+      "Email and password input validation edges (whitespace, unicode, length)",
+      "Submit button behaviour under rapid double-click and slow network",
+      "Browser back-button + form-state preservation after a failed submit",
+      "CSRF + auth flow (the captured snapshot shows /api/v1/csrf-token returning 404)",
+      "Signup form rendering at minimum supported viewport (375px)"
+    ],
+    "oraclesToWatch": [
+      "Form accepts whitespace-only or empty submissions silently",
+      "Submit fires multiple POSTs on double-click",
+      "Session is created server-side even when the client shows an error",
+      "Console errors during normal flow (one is already visible at capture time)",
+      "Signup page redirects unauthenticated users somewhere unexpected"
+    ],
+    "techniques": [
+      "input_attack",
+      "boundary_probe",
+      "double_click_chaos",
+      "back_button_torture",
+      "rapid_fire_actions"
+    ],
+    "outOfScope": [
+      "Password strength meter colour on Safari (issue #42)",
+      "Login flow — separate exploration",
+      "Server-side admin tools"
+    ]
+  },
+  "sessionNotes": [
+    {
+      "area": "page load",
+      "observation": "Page loads but two console errors fire immediately: csrf-token returns 404 and signup.js throws TypeError reading 'submit' of null on script init.",
+      "isFinding": true,
+      "findingSeverity": "high",
+      "reproSteps": ["Navigate to /signup", "Open DevTools → Console", "Reload page"],
+      "screenshotPath": ".qaira/explore/01HMR0EXPLORE/console-errors.png"
+    },
+    {
+      "area": "email input",
+      "observation": "Email field accepts whitespace-only input and does not show a client-side error before submit.",
+      "isFinding": true,
+      "findingSeverity": "medium",
+      "reproSteps": [
+        "Navigate to /signup",
+        "Type a single space into the email field",
+        "Tab away to blur"
+      ],
+      "screenshotPath": ".qaira/explore/01HMR0EXPLORE/email-whitespace.png"
+    },
+    {
+      "area": "password input",
+      "observation": "Password field has type=password but no minlength attribute on the HTML — relies entirely on server-side checks.",
+      "isFinding": false
+    },
+    {
+      "area": "submit button",
+      "observation": "The submit handler crashes on a null reference at signup.js:120 (per the captured console error). Form likely fails open.",
+      "isFinding": true,
+      "findingSeverity": "critical",
+      "reproSteps": [
+        "Navigate to /signup",
+        "Open DevTools",
+        "Fill the form with any valid-looking values",
+        "Click Submit"
+      ],
+      "screenshotPath": ".qaira/explore/01HMR0EXPLORE/submit-crash.png"
+    },
+    {
+      "area": "back button",
+      "observation": "After clicking submit (which crashes) and pressing browser-back, the form values are NOT preserved — user has to retype everything.",
+      "isFinding": true,
+      "findingSeverity": "medium",
+      "reproSteps": [
+        "Navigate to /signup",
+        "Fill the form with valid values",
+        "Click Submit (which fails)",
+        "Click browser back"
+      ]
+    },
+    {
+      "area": "viewport",
+      "observation": "At 375px the form remains usable; no layout breakage observed.",
+      "isFinding": false
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "title": "Signup page console errors on every load (CSRF 404 + null-ref TypeError)",
+      "severity": "high",
+      "description": "The /signup page throws two console errors on every load: GET /api/v1/csrf-token returns 404, and signup.js:120 hits a TypeError on a null .submit reference. The latter likely breaks the submit handler entirely.",
+      "reproSteps": ["Navigate to /signup", "Open DevTools → Console", "Reload page"],
+      "expectedBehavior": "Page loads with no console errors",
+      "actualBehavior": "Two console errors fire immediately; form handlers may not be wired",
+      "attachments": []
+    },
+    {
+      "id": "F2",
+      "title": "Email field accepts whitespace-only input without client-side error",
+      "severity": "medium",
+      "description": "The email input in the signup form has type=text (not type=email) and accepts a single-space value. No client-side validation surfaces before submit.",
+      "reproSteps": [
+        "Navigate to /signup",
+        "Type a single space into the email field",
+        "Tab away to blur the field"
+      ],
+      "expectedBehavior": "Field shows a 'valid email required' error inline on blur",
+      "actualBehavior": "No error is shown; user can submit a whitespace-only email",
+      "attachments": []
+    },
+    {
+      "id": "F3",
+      "title": "Submit handler crashes on null reference",
+      "severity": "critical",
+      "description": "signup.js:120 throws TypeError reading 'submit' of null. This blocks every signup attempt; the form is unusable.",
+      "reproSteps": [
+        "Navigate to /signup",
+        "Open DevTools",
+        "Fill the form with any valid-looking values",
+        "Click Submit"
+      ],
+      "expectedBehavior": "Form submits and creates an account (or shows a server-side error)",
+      "actualBehavior": "Click is swallowed; no network request is sent; console shows the TypeError",
+      "attachments": []
+    },
+    {
+      "id": "F4",
+      "title": "Back-button after failed submit loses form values",
+      "severity": "medium",
+      "description": "After a failed submit (see F3), pressing browser-back returns the user to the signup page with empty inputs.",
+      "reproSteps": [
+        "Navigate to /signup",
+        "Fill the form with valid values",
+        "Click Submit (which fails per F3)",
+        "Click browser back"
+      ],
+      "expectedBehavior": "Form values are restored from history state",
+      "actualBehavior": "Form is empty; user has to retype all inputs",
+      "attachments": []
+    }
+  ],
+  "selfReportedConfidence": 0.82
+}

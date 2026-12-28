@@ -1,0 +1,74 @@
+{
+  "designSpec": {
+    "featureName": "public-search-api",
+    "suiteName": "search/public",
+    "scenarios": [
+      {
+        "id": "S1",
+        "name": "GET /search?q=foo returns 200 + results array",
+        "requirementIds": ["R1"],
+        "preconditions": ["catalogue contains items matching 'foo'"],
+        "steps": ["GET /search with q=foo"],
+        "oracle": "Status 200 and response.body.results is an array (length >= 0)",
+        "dataNeeds": ["valid non-empty query"],
+        "priority": "P1",
+        "riskLevel": "MEDIUM",
+        "testType": "happy_path",
+        "automationSuitability": 0.95,
+        "designTechnique": "equivalence_partitioning"
+      },
+      {
+        "id": "S2",
+        "name": "GET /search with empty q returns 400",
+        "requirementIds": ["R2"],
+        "preconditions": [],
+        "steps": ["GET /search with q="],
+        "oracle": "Status 400 and response.body.error mentions 'q' is required",
+        "dataNeeds": ["empty query"],
+        "priority": "P1",
+        "riskLevel": "LOW",
+        "testType": "negative",
+        "automationSuitability": 0.95,
+        "designTechnique": "boundary_value_analysis"
+      },
+      {
+        "id": "S3",
+        "name": "GET /search with no q parameter returns 400",
+        "requirementIds": ["R2"],
+        "preconditions": [],
+        "steps": ["GET /search with no query parameters"],
+        "oracle": "Status 400 and response.body.error references missing q",
+        "dataNeeds": ["missing query parameter"],
+        "priority": "P1",
+        "riskLevel": "LOW",
+        "testType": "negative",
+        "automationSuitability": 0.95,
+        "designTechnique": "boundary_value_analysis"
+      },
+      {
+        "id": "S4",
+        "name": "GET /search with q at max length boundary returns 200",
+        "requirementIds": ["R1"],
+        "preconditions": [],
+        "steps": ["GET /search with q='<255-char term>'"],
+        "oracle": "Status 200 and response.body.results array is well-formed",
+        "dataNeeds": ["query at boundary length"],
+        "priority": "P2",
+        "riskLevel": "LOW",
+        "testType": "boundary",
+        "automationSuitability": 0.9,
+        "designTechnique": "boundary_value_analysis"
+      }
+    ],
+    "coverageNotes": {
+      "requirementCoverage": [
+        { "requirementId": "R1", "scenarioIds": ["S1", "S4"] },
+        { "requirementId": "R2", "scenarioIds": ["S2", "S3"] }
+      ],
+      "gapsIdentified": [],
+      "designTechniquesUsed": ["equivalence_partitioning", "boundary_value_analysis"]
+    }
+  },
+  "selfReportedConfidence": 0.86,
+  "reasoning": "Single public endpoint; happy + two negatives (empty + missing) + boundary; oracles reference status code + response.body shape."
+}

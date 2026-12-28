@@ -1,0 +1,24 @@
+{
+  "source": "test_failure",
+  "context": {
+    "workflowId": "01HMR0DEFECTSAMPLEWORKFLOW3",
+    "testFile": "tests/api/users.api.spec.ts",
+    "testName": "S3: POST /users with malformed email returns 422",
+    "scenarioId": "S3",
+    "requirementIds": ["R2"],
+    "failingError": "Expected 422 but got 500 (Internal Server Error)",
+    "reproSteps": [
+      "POST /api/v1/users with X-API-Key: <key>",
+      "Body: { email: 'not-an-email', password: 'ValidPwd1!' }"
+    ],
+    "expectedBehavior": "Status 422 with response.body.errors[0].path = 'email'",
+    "actualBehavior": "Status 500 with no body — server crashed processing the malformed email",
+    "severity": "critical",
+    "attachments": [".qaira/runs/01HMR0DEFECTSAMPLEWORKFLOW3/api/users-create-failure.json"]
+  },
+  "target": {
+    "integration": "jira",
+    "project": "QA",
+    "labels": ["api", "regression"]
+  }
+}

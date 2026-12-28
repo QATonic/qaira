@@ -1,0 +1,46 @@
+{
+  "featureName": "email-password-signup",
+  "requirements": [
+    {
+      "id": "R1",
+      "description": "User can sign up with email and password",
+      "type": "functional",
+      "category": "auth",
+      "priority": "P0",
+      "acceptanceCriteria": [
+        "Given a new visitor on the signup page, When they enter a valid email and password and submit, Then a new account is created"
+      ],
+      "sourceText": "user can sign up with email and password"
+    },
+    {
+      "id": "R2",
+      "description": "Empty-form submit shows inline validation errors",
+      "type": "functional",
+      "category": "validation",
+      "priority": "P1",
+      "acceptanceCriteria": [
+        "Given the signup form, When the user submits with blank fields, Then inline validation messages appear under each required field"
+      ],
+      "sourceText": "show validation errors"
+    },
+    {
+      "id": "R3",
+      "description": "Already-registered email shows a duplicate-account error",
+      "type": "functional",
+      "category": "error_handling",
+      "priority": "P1",
+      "acceptanceCriteria": [
+        "Given a visitor enters an email already in use, When they submit, Then they see an error message indicating the email is taken"
+      ],
+      "sourceText": "duplicate email error"
+    }
+  ],
+  "appContext": {
+    "baseUrl": "https://app.example.com",
+    "routes": ["/signup"],
+    "viewports": [
+      { "name": "desktop", "width": 1280, "height": 800 },
+      { "name": "mobile", "width": 375, "height": 667 }
+    ]
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "name": "qaira-sample-web-app",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Tiny static-HTML sample app for trying Qaira end-to-end. Login + signup + todos. No build step, zero runtime deps.",
+  "scripts": {
+    "start": "node server.mjs",
+    "start:port": "node server.mjs"
+  }
+}

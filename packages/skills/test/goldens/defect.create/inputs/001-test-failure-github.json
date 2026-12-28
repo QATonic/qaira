@@ -1,0 +1,31 @@
+{
+  "source": "test_failure",
+  "context": {
+    "workflowId": "01HMR0DEFECTSAMPLEWORKFLOW1",
+    "testFile": "tests/auth/signup.spec.ts",
+    "testName": "S2: Reject already-registered email",
+    "scenarioId": "S2",
+    "requirementIds": ["R1"],
+    "failingError": "Expected error toast but it never appeared (timeout 5000ms)",
+    "reproSteps": [
+      "Navigate to /signup",
+      "Enter an email already registered",
+      "Enter a valid password",
+      "Submit the form"
+    ],
+    "expectedBehavior": "An error toast appears reading 'Email already registered'",
+    "actualBehavior": "The form sits in a loading state for 5+ seconds with no feedback",
+    "severity": "high",
+    "attachments": [".qaira/runs/01HMR0DEFECTSAMPLEWORKFLOW1/screenshots/signup-failure.png"],
+    "environment": {
+      "url": "https://staging.example.com/signup",
+      "browser": "chromium-1.49.0",
+      "os": "linux"
+    }
+  },
+  "target": {
+    "integration": "github",
+    "repo": "acme/web-app",
+    "labels": ["bug", "auth"]
+  }
+}

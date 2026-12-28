@@ -1,0 +1,152 @@
+{
+  "designSpec": {
+    "featureName": "petstore-pets-api",
+    "suiteName": "petstore/pets",
+    "scenarios": [
+      {
+        "id": "S1",
+        "name": "GET /pets with valid token returns 200 + array",
+        "requirementIds": ["R1"],
+        "preconditions": ["valid bearer token"],
+        "steps": ["GET /pets with Authorization: Bearer <token>"],
+        "oracle": "Status 200 and response.body is an array of Pet objects",
+        "dataNeeds": ["valid bearer token"],
+        "priority": "P0",
+        "riskLevel": "MEDIUM",
+        "testType": "happy_path",
+        "automationSuitability": 0.95,
+        "designTechnique": "equivalence_partitioning"
+      },
+      {
+        "id": "S2",
+        "name": "GET /pets without token returns 401",
+        "requirementIds": ["R1", "R3"],
+        "preconditions": [],
+        "steps": ["GET /pets with no Authorization header"],
+        "oracle": "Status 401 and response.body matches the Error envelope shape",
+        "dataNeeds": ["missing auth token"],
+        "priority": "P0",
+        "riskLevel": "HIGH",
+        "testType": "negative",
+        "automationSuitability": 0.95,
+        "designTechnique": "decision_table"
+      },
+      {
+        "id": "S3",
+        "name": "POST /pets with valid body returns 201",
+        "requirementIds": ["R2"],
+        "preconditions": ["valid bearer token"],
+        "steps": ["POST /pets with body { name: 'Rex' } and Authorization: Bearer <token>"],
+        "oracle": "Status 201 and response.body matches Pet (id, name present)",
+        "dataNeeds": ["valid bearer token", "valid Pet creation payload"],
+        "priority": "P0",
+        "riskLevel": "HIGH",
+        "testType": "happy_path",
+        "automationSuitability": 0.9,
+        "designTechnique": "equivalence_partitioning"
+      },
+      {
+        "id": "S4",
+        "name": "POST /pets with missing required name returns 400",
+        "requirementIds": ["R2"],
+        "preconditions": ["valid bearer token"],
+        "steps": ["POST /pets with body {} and Authorization: Bearer <token>"],
+        "oracle": "Status 400 and response.body matches the Error envelope",
+        "dataNeeds": ["payload missing required field"],
+        "priority": "P0",
+        "riskLevel": "HIGH",
+        "testType": "negative",
+        "automationSuitability": 0.95,
+        "designTechnique": "boundary_value_analysis"
+      },
+      {
+        "id": "S5",
+        "name": "POST /pets with name at max length boundary returns 201",
+        "requirementIds": ["R2"],
+        "preconditions": ["valid bearer token"],
+        "steps": [
+          "POST /pets with body { name: '<255-char string>' } and Authorization: Bearer <token>"
+        ],
+        "oracle": "Status 201 and response.body.name equals the submitted name",
+        "dataNeeds": ["valid bearer token", "name at boundary length"],
+        "priority": "P1",
+        "riskLevel": "MEDIUM",
+        "testType": "boundary",
+        "automationSuitability": 0.9,
+        "designTechnique": "boundary_value_analysis"
+      },
+      {
+        "id": "S6",
+        "name": "GET /pets/{petId} with valid token returns 200",
+        "requirementIds": ["R1"],
+        "preconditions": ["pet with id 'p1' exists", "valid bearer token"],
+        "steps": ["GET /pets/{petId} with petId='p1' and Authorization: Bearer <token>"],
+        "oracle": "Status 200 and response.body matches Pet shape",
+        "dataNeeds": ["valid bearer token", "existing pet id"],
+        "priority": "P1",
+        "riskLevel": "MEDIUM",
+        "testType": "happy_path",
+        "automationSuitability": 0.9,
+        "designTechnique": "equivalence_partitioning"
+      },
+      {
+        "id": "S7",
+        "name": "GET /pets/{petId} with no token returns 401",
+        "requirementIds": ["R3"],
+        "preconditions": [],
+        "steps": ["GET /pets/{petId} with petId='p1' and no Authorization header"],
+        "oracle": "Status 401 and response.body matches Error envelope",
+        "dataNeeds": ["missing auth token"],
+        "priority": "P0",
+        "riskLevel": "HIGH",
+        "testType": "negative",
+        "automationSuitability": 0.95,
+        "designTechnique": "decision_table"
+      },
+      {
+        "id": "S8",
+        "name": "GET /pets/{petId} with unknown id returns 404",
+        "requirementIds": ["R1"],
+        "preconditions": ["valid bearer token"],
+        "steps": ["GET /pets/{petId} with petId='nope-' and Authorization: Bearer <token>"],
+        "oracle": "Status 404 and response.body matches Error envelope",
+        "dataNeeds": ["valid bearer token", "non-existent pet id"],
+        "priority": "P1",
+        "riskLevel": "MEDIUM",
+        "testType": "error_handling",
+        "automationSuitability": 0.95,
+        "designTechnique": "error_guessing"
+      },
+      {
+        "id": "S9",
+        "name": "POST /pets without token returns 401",
+        "requirementIds": ["R2", "R3"],
+        "preconditions": [],
+        "steps": ["POST /pets with body { name: 'Rex' } and no Authorization header"],
+        "oracle": "Status 401 and response.body matches the Error envelope shape",
+        "dataNeeds": ["missing auth token", "valid Pet creation payload"],
+        "priority": "P0",
+        "riskLevel": "HIGH",
+        "testType": "negative",
+        "automationSuitability": 0.95,
+        "designTechnique": "decision_table"
+      }
+    ],
+    "coverageNotes": {
+      "requirementCoverage": [
+        { "requirementId": "R1", "scenarioIds": ["S1", "S2", "S6", "S8"] },
+        { "requirementId": "R2", "scenarioIds": ["S3", "S4", "S5", "S9"] },
+        { "requirementId": "R3", "scenarioIds": ["S2", "S7", "S9"] }
+      ],
+      "gapsIdentified": [],
+      "designTechniquesUsed": [
+        "equivalence_partitioning",
+        "boundary_value_analysis",
+        "decision_table",
+        "error_guessing"
+      ]
+    }
+  },
+  "selfReportedConfidence": 0.88,
+  "reasoning": "Three endpoints, each with happy + auth-negative + at least one schema/boundary/404 case. Auth coverage on every authRequired endpoint; oracles reference status code + response.body shape."
+}

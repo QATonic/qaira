@@ -1,0 +1,18 @@
+{
+  "testResult": {
+    "file": "tests/catalog/search.spec.ts",
+    "name": "catalog/search > S1: Searching returns results",
+    "status": "failed",
+    "error": {
+      "message": "page.goto: net::ERR_CONNECTION_REFUSED at http://localhost:3000/catalog\nCall log: navigating to \"http://localhost:3000/catalog\"",
+      "stack": "Error: page.goto\n    at tests/catalog/search.spec.ts:11:5"
+    },
+    "attachments": [],
+    "durationMs": 30021,
+    "historicalRuns": [
+      { "runId": "r10", "status": "failed", "timestamp": "2026-05-06T11:00:00Z" },
+      { "runId": "r9", "status": "passed", "timestamp": "2026-05-05T11:00:00Z" },
+      { "runId": "r8", "status": "passed", "timestamp": "2026-05-04T11:00:00Z" }
+    ]
+  }
+}

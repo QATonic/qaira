@@ -1,0 +1,81 @@
+{
+  "config": {
+    "version": "1.56.0"
+  },
+  "stats": {
+    "expected": 1,
+    "unexpected": 2,
+    "flaky": 0,
+    "skipped": 0,
+    "duration": 1200,
+    "startTime": "2026-10-15T12:00:00.000Z"
+  },
+  "suites": [
+    {
+      "title": "auth.spec.ts",
+      "file": "auth.spec.ts",
+      "specs": [
+        {
+          "title": "valid login reaches dashboard",
+          "file": "auth.spec.ts",
+          "ok": true,
+          "tests": [
+            {
+              "expectedStatus": "passed",
+              "results": [
+                {
+                  "status": "passed",
+                  "duration": 400,
+                  "retry": 0,
+                  "attachments": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "title": "dashboard shows greeting",
+          "file": "auth.spec.ts",
+          "ok": false,
+          "tests": [
+            {
+              "expectedStatus": "passed",
+              "results": [
+                {
+                  "status": "failed",
+                  "duration": 400,
+                  "retry": 0,
+                  "attachments": [],
+                  "error": {
+                    "message": "Error: expect(locator).toHaveText(expected) failed\n\nExpected: \"Hello, Demo User\"\nReceived: \"Hello, demo\""
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "title": "login button submits credentials",
+          "file": "auth.spec.ts",
+          "ok": false,
+          "tests": [
+            {
+              "expectedStatus": "passed",
+              "results": [
+                {
+                  "status": "failed",
+                  "duration": 400,
+                  "retry": 0,
+                  "attachments": [],
+                  "error": {
+                    "message": "TimeoutError: locator.click: Timeout 3000ms exceeded.\nCall log:\n  - waiting for locator('#login-button')"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

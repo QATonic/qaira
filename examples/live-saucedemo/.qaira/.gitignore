@@ -1,0 +1,9 @@
+# Qaira managed directory.
+# Commit specs/, baselines/, and config.yaml so test design is in version
+# control. Cache, runs, and pending diffs are local-only.
+cache/
+runs/
+diffs/
+xray/
+workflows.db-wal
+workflows.db-shm

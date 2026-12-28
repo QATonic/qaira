@@ -1,0 +1,23 @@
+{
+  "testFile": "tests/catalog/search.spec.ts",
+  "failingTest": {
+    "name": "catalog/search > S1: Searching returns results",
+    "failingLine": 14,
+    "locatorExpression": "page.getByTestId('search-input')",
+    "errorMessage": "locator.fill: Timeout 5000ms exceeded.\n    waiting for getByTestId('search-input')\n    locator resolved to 0 elements"
+  },
+  "pageSnapshot": {
+    "url": "https://shop.example.com/catalog",
+    "html": "<header>\n  <nav>\n    <button data-testid=\"open-search\" aria-expanded=\"false\">Search</button>\n    <div class=\"search-drawer\" hidden>\n      <input data-testid=\"search-input\" type=\"search\" />\n      <button data-testid=\"search-submit\">Go</button>\n    </div>\n  </nav>\n</header>\n<main data-testid=\"results-list\"></main>",
+    "accessibilityTree": {
+      "role": "main",
+      "children": [
+        {
+          "role": "navigation",
+          "children": [{ "role": "button", "name": "Search", "expanded": false }]
+        }
+      ]
+    }
+  },
+  "locatorPreference": ["data-testid", "role", "text"]
+}

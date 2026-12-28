@@ -1,0 +1,9 @@
+{
+  "name": "xray-fixture",
+  "private": true,
+  "type": "module",
+  "description": "Toggleable demo app for Qaira xray backend_divergence (the money shot)",
+  "devDependencies": {
+    "@playwright/test": "^1.60.0"
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "testResult": {
+    "file": "tests/checkout/place-order.spec.ts",
+    "name": "checkout > S1: User places an order successfully",
+    "status": "failed",
+    "error": {
+      "message": "expect(received).toContainText(expected)\n\nExpected: \"Order #12345\"\nReceived: \"Internal Server Error\"",
+      "stack": "Error: expect(received).toContainText\n    at tests/checkout/place-order.spec.ts:42:18\n    at /node_modules/@playwright/test/lib/expect.js:120:12"
+    },
+    "attachments": ["screenshots/place-order-S1.png", "videos/place-order-S1.webm"],
+    "durationMs": 8421,
+    "historicalRuns": [
+      { "runId": "r10", "status": "failed", "timestamp": "2026-05-06T11:00:00Z" },
+      { "runId": "r9", "status": "failed", "timestamp": "2026-05-05T11:00:00Z" },
+      { "runId": "r8", "status": "passed", "timestamp": "2026-05-01T11:00:00Z" }
+    ]
+  },
+  "designSpec": {
+    "scenarioId": "S1",
+    "oracle": "Confirmation page renders with the new order id and the cart is emptied"
+  }
+}

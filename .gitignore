@@ -1,0 +1,47 @@
+node_modules/
+dist/
+coverage/
+.coverage-merged/
+*.tsbuildinfo
+# npm/pnpm pack output
+*.tgz
+
+# Qaira runtime artifacts
+# (**/ so example projects are covered too, not only the repo root)
+**/.qaira/cache/
+**/.qaira/runs/
+**/.qaira/diffs/
+**/.qaira/xray/
+**/.qaira/workflows.db*
+# xray's temporary wrapper config (written to project root during capture,
+# auto-deleted after the run; ignored in case a run is interrupted)
+.qaira-xray.pw.config.*
+
+# Logs
+*.log
+npm-debug.log*
+pnpm-debug.log*
+
+# Editor / OS
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+*.swp
+
+# Env — never commit secrets. Ignore .env and ALL variants at any depth
+# (.env.local, .env.live, .env.openai, …); keep a committable .env.example.
+.env
+.env.*
+!.env.example
+*.env
+
+# Claude Code harness artifacts (per-session, machine-local)
+.claude/settings.local.json
+.claude/scheduled_tasks.lock
+
+# prepack manifest backup (transient; restored by postpack)
+**/.package.json.prepack-backup
+benchmark-results/

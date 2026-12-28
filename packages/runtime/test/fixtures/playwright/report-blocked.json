@@ -1,0 +1,43 @@
+{
+  "config": { "version": "1.59.1" },
+  "stats": { "expected": 1, "unexpected": 1, "flaky": 0, "skipped": 0, "duration": 600 },
+  "suites": [
+    {
+      "title": "blocked.spec.ts",
+      "file": "blocked.spec.ts",
+      "specs": [
+        {
+          "title": "S12: 404 error body",
+          "file": "blocked.spec.ts",
+          "ok": false,
+          "tests": [
+            {
+              "expectedStatus": "passed",
+              "results": [
+                {
+                  "status": "failed",
+                  "duration": 5,
+                  "retry": 0,
+                  "error": { "message": "Error: BLOCKED: the 404 error body is not documented" },
+                  "attachments": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "title": "S1: health",
+          "file": "blocked.spec.ts",
+          "ok": true,
+          "tests": [
+            {
+              "expectedStatus": "passed",
+              "results": [{ "status": "passed", "duration": 5, "retry": 0, "attachments": [] }]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "errors": []
+}

@@ -1,0 +1,35 @@
+{
+  "featureName": "user-dashboard",
+  "requirements": [
+    {
+      "id": "R1",
+      "description": "Dashboard shows the current user's name, last-login timestamp, and a feed of recent activity",
+      "type": "functional",
+      "category": "ui_interaction",
+      "priority": "P0",
+      "acceptanceCriteria": [
+        "Given an authenticated user, When they navigate to /dashboard, Then they see their name in the header, the last-login timestamp, and a chronological activity feed"
+      ],
+      "sourceText": "dashboard with user info, last login, activity feed"
+    },
+    {
+      "id": "R2",
+      "description": "Empty-feed state shows an onboarding tip when the user has no activity yet",
+      "type": "functional",
+      "category": "ui_interaction",
+      "priority": "P1",
+      "acceptanceCriteria": [
+        "Given a brand-new user with no activity, When they open the dashboard, Then they see an onboarding tip in place of the feed"
+      ],
+      "sourceText": "empty dashboard state"
+    }
+  ],
+  "appContext": {
+    "baseUrl": "https://app.example.com",
+    "routes": ["/dashboard"],
+    "viewports": [
+      { "name": "desktop", "width": 1280, "height": 800 },
+      { "name": "mobile", "width": 375, "height": 667 }
+    ]
+  }
+}

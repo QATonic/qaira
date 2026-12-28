@@ -1,0 +1,68 @@
+{
+  "featureName": "product-search",
+  "requirements": [
+    {
+      "id": "R1",
+      "description": "User can search products by keyword and see ranked results",
+      "type": "functional",
+      "category": "ui_interaction",
+      "priority": "P0",
+      "acceptanceCriteria": [
+        "Given a user on the catalog page, When they enter a keyword and press Search, Then matching products are displayed ordered by relevance"
+      ],
+      "sourceText": "search products by keyword"
+    },
+    {
+      "id": "R2",
+      "description": "Search input has a maximum length of 100 characters",
+      "type": "non_functional",
+      "category": "validation",
+      "priority": "P2",
+      "acceptanceCriteria": [
+        "Given the search box, When the user enters more than 100 characters, Then the input is truncated and a hint indicates the limit"
+      ],
+      "sourceText": "search query length limit 100"
+    },
+    {
+      "id": "R3",
+      "description": "An empty search shows a friendly empty-state message",
+      "type": "functional",
+      "category": "error_handling",
+      "priority": "P2",
+      "acceptanceCriteria": [
+        "Given a search that returns zero matches, When results render, Then the user sees an empty-state message with suggested next actions"
+      ],
+      "sourceText": "show empty state for no results"
+    }
+  ],
+  "riskScore": {
+    "perRequirement": [
+      {
+        "requirementId": "R1",
+        "level": "MEDIUM",
+        "factors": ["business_critical", "ux_visible"],
+        "rationale": "Search is core to product discovery; failure degrades primary commerce path."
+      },
+      {
+        "requirementId": "R2",
+        "level": "LOW",
+        "factors": ["ux_visible"],
+        "rationale": "Client-side validation with limited blast radius."
+      },
+      {
+        "requirementId": "R3",
+        "level": "LOW",
+        "factors": ["ux_visible"],
+        "rationale": "Cosmetic empty-state message; no data integrity implications."
+      }
+    ],
+    "overallLevel": "MEDIUM",
+    "overallRationale": "Search relevance dominates risk; remaining requirements are LOW.",
+    "selfReportedConfidence": 0.83
+  },
+  "appContext": {
+    "baseUrl": "https://shop.example.com",
+    "knownSelectors": ["[data-testid=\"search-input\"]", "[data-testid=\"results-list\"]"],
+    "locatorPreference": ["data-testid", "role", "text"]
+  }
+}

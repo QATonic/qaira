@@ -1,0 +1,13 @@
+{
+  "defect": {
+    "title": "[MEDIUM] Double-click on Signup Submit button fires duplicate POST and yields 409",
+    "body": "## Summary\nThe Signup form's Submit button does not disable on first click. A user double-clicking (intentionally or accidentally) triggers two POST /api/v1/users requests; the second always returns 409 Conflict. The user sees the error and assumes signup failed, even though the first request succeeded.\n\n## Steps to Reproduce\n1. Navigate to /signup\n2. Fill the form with a valid email and password\n3. Quickly double-click the Submit button\n\n## Expected Behavior\nSubmit button disables immediately on first click; only one request fires\n\n## Actual Behavior\nTwo POST /api/v1/users requests fire; the second returns 409 Conflict\n\n## Environment\n- URL: http://localhost:5173/signup\n- Browser: chromium-1.49.0\n- OS: darwin\n\n## Severity\nmedium — UX bug; the user sees a misleading error after a successful action. No data corruption.\n\n## Traceability\n- Workflow: 01HMR0DEFECTSAMPLEWORKFLOW2\n- Test: (not applicable — exploratory finding)\n- Scenario: (not applicable)\n- Requirements: (none)\n\n## Attachments\n(none)\n",
+    "labels": ["qaira", "auto-filed", "severity:medium"],
+    "severity": "medium"
+  },
+  "filed": {
+    "target": "stdout",
+    "success": true
+  },
+  "selfReportedConfidence": 0.83
+}

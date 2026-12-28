@@ -1,0 +1,24 @@
+{
+  "snapshotName": "checkout-review",
+  "route": "/checkout/review",
+  "state": "ready-to-place",
+  "baselineImage": ".qaira/baselines/desktop/checkout-review.png",
+  "currentImage": ".qaira/runs/01HCURRENT/desktop/checkout-review.png",
+  "diffImage": ".qaira/diffs/01HCURRENT/desktop/checkout-review.png",
+  "diffStats": {
+    "pixelsChanged": 9120,
+    "totalPixels": 1024000,
+    "percentageChanged": 0.8906,
+    "changedRegions": [
+      { "x": 920, "y": 540, "width": 240, "height": 48 },
+      { "x": 920, "y": 600, "width": 240, "height": 24 }
+    ]
+  },
+  "recentChanges": {
+    "commitMessages": [
+      "fix(api): retry payment-gateway on 502",
+      "chore: upgrade typescript-eslint"
+    ],
+    "changedFiles": ["src/api/payments.ts", "package.json", "pnpm-lock.yaml"]
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "classification": {
+    "verdict": "regression",
+    "confidence": 0.81,
+    "reasoning": "The two changed regions sit on the Place Order CTA at ~(920, 540): the button now overlaps the price line below it. The recent commits touched only payment API retry logic and dev tooling — no checkout-UI files were modified, so this layout shift cannot be explained by stated intent. The visible overlap of two interactive surfaces is a classic regression pattern (likely a CSS specificity or stacking-context bug introduced indirectly).",
+    "affectedAreas": [
+      "place-order CTA",
+      "review-page price line",
+      "CTA button overlapping price below"
+    ],
+    "suggestedAction": "file_defect"
+  },
+  "selfReportedConfidence": 0.81
+}

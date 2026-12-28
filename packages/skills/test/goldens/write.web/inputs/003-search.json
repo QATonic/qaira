@@ -1,0 +1,65 @@
+{
+  "designSpec": {
+    "featureName": "product-search",
+    "suiteName": "catalog/search",
+    "scenarios": [
+      {
+        "id": "S1",
+        "name": "Searching for a common keyword returns a non-empty result list",
+        "requirementIds": ["R1"],
+        "preconditions": ["Catalog has multiple products matching the keyword"],
+        "steps": [
+          "Open the catalog page",
+          "Enter a keyword that matches multiple products",
+          "Press Search"
+        ],
+        "oracle": "Result rows are rendered",
+        "dataNeeds": ["keyword matching multiple products"],
+        "priority": "P0",
+        "riskLevel": "MEDIUM",
+        "testType": "happy_path",
+        "automationSuitability": 0.85,
+        "designTechnique": "equivalence_partitioning"
+      },
+      {
+        "id": "S2",
+        "name": "Searching for a keyword with no matches shows the empty state",
+        "requirementIds": ["R3"],
+        "preconditions": ["Catalog has no products matching the keyword"],
+        "steps": [
+          "Open the catalog page",
+          "Enter a keyword that matches no products",
+          "Press Search"
+        ],
+        "oracle": "An empty-state message is shown and no result rows render",
+        "dataNeeds": ["keyword that matches nothing"],
+        "priority": "P2",
+        "riskLevel": "LOW",
+        "testType": "negative",
+        "automationSuitability": 0.9,
+        "designTechnique": "decision_table"
+      }
+    ],
+    "coverageNotes": {
+      "requirementCoverage": [
+        { "requirementId": "R1", "scenarioIds": ["S1"] },
+        { "requirementId": "R3", "scenarioIds": ["S2"] }
+      ],
+      "gapsIdentified": [],
+      "designTechniquesUsed": ["equivalence_partitioning", "decision_table"]
+    }
+  },
+  "appContext": {
+    "baseUrl": "https://shop.example.com",
+    "locatorPreference": ["data-testid", "role", "text"],
+    "knownSelectors": [
+      "[data-testid=\"search-input\"]",
+      "[data-testid=\"search-submit\"]",
+      "[data-testid=\"results-list\"]",
+      "[data-testid=\"results-empty\"]"
+    ],
+    "pomMode": "auto",
+    "framework": "playwright"
+  },
+  "testDir": "tests"
+}

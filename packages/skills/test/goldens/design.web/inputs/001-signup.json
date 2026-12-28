@@ -1,0 +1,51 @@
+{
+  "featureName": "email-password-signup",
+  "requirements": [
+    {
+      "id": "R1",
+      "description": "User can sign up with email and password",
+      "type": "functional",
+      "category": "auth",
+      "priority": "P0",
+      "acceptanceCriteria": [
+        "Given a new visitor on the signup page, When they enter a valid email and password and submit, Then a new account is created and they land on a logged-in page"
+      ],
+      "sourceText": "user can sign up with email and password"
+    },
+    {
+      "id": "R2",
+      "description": "Password must meet a minimum strength policy",
+      "type": "non_functional",
+      "category": "security",
+      "priority": "P1",
+      "acceptanceCriteria": [
+        "Given the signup form, When the user enters a password shorter than 10 characters, Then a validation error appears and the form does not submit"
+      ],
+      "sourceText": "password strength"
+    }
+  ],
+  "riskScore": {
+    "perRequirement": [
+      {
+        "requirementId": "R1",
+        "level": "HIGH",
+        "factors": ["auth_or_authz", "user_data_pii", "ux_visible"],
+        "rationale": "Account creation handles PII and is the entry point to authenticated state."
+      },
+      {
+        "requirementId": "R2",
+        "level": "MEDIUM",
+        "factors": ["auth_or_authz"],
+        "rationale": "Password policy enforcement is part of auth but is client-side validation."
+      }
+    ],
+    "overallLevel": "HIGH",
+    "overallRationale": "Auth flow with PII handling pulls overall risk to HIGH.",
+    "selfReportedConfidence": 0.86
+  },
+  "appContext": {
+    "baseUrl": "https://app.example.com",
+    "knownSelectors": ["[data-testid=\"signup-form\"]", "[data-testid=\"submit-button\"]"],
+    "locatorPreference": ["data-testid", "role", "text"]
+  }
+}

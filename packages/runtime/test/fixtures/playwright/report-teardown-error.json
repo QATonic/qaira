@@ -1,0 +1,24 @@
+{
+  "config": { "version": "1.56.1" },
+  "stats": { "expected": 1, "unexpected": 0, "flaky": 0, "skipped": 0, "duration": 900 },
+  "suites": [
+    {
+      "title": "health.spec.ts",
+      "file": "health.spec.ts",
+      "specs": [
+        {
+          "title": "health check",
+          "file": "health.spec.ts",
+          "ok": true,
+          "tests": [
+            {
+              "expectedStatus": "passed",
+              "results": [{ "status": "passed", "duration": 400, "retry": 0, "attachments": [] }]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "errors": [{ "message": "Error: EVALUATION_GLOBAL_TEARDOWN_FAILURE" }]
+}

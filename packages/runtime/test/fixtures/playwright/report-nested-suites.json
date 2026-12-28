@@ -1,0 +1,68 @@
+{
+  "config": { "version": "1.49.0" },
+  "stats": {
+    "expected": 1,
+    "unexpected": 1,
+    "flaky": 0,
+    "skipped": 0,
+    "duration": 2200
+  },
+  "suites": [
+    {
+      "title": "checkout",
+      "file": "tests/checkout/multi-step.spec.ts",
+      "suites": [
+        {
+          "title": "address step",
+          "specs": [
+            {
+              "title": "S1: User completes address",
+              "file": "tests/checkout/multi-step.spec.ts",
+              "ok": true,
+              "tests": [
+                {
+                  "results": [
+                    {
+                      "status": "passed",
+                      "duration": 900,
+                      "retry": 0,
+                      "attachments": []
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "title": "payment step",
+          "specs": [
+            {
+              "title": "S5: Payment failure recoverable",
+              "file": "tests/checkout/multi-step.spec.ts",
+              "ok": false,
+              "tests": [
+                {
+                  "results": [
+                    {
+                      "status": "timedOut",
+                      "duration": 1300,
+                      "retry": 0,
+                      "errors": [
+                        {
+                          "message": "Test timed out after 30000ms",
+                          "stack": "TimeoutError: Test timed out\n    at tests/checkout/multi-step.spec.ts:88:5"
+                        }
+                      ],
+                      "attachments": []
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

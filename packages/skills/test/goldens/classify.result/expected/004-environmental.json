@@ -1,0 +1,15 @@
+{
+  "classification": {
+    "category": "environmental",
+    "confidence": 0.95,
+    "reasoning": "net::ERR_CONNECTION_REFUSED on the dev-server URL is a clear infrastructure signal: the application server isn't reachable. No app-level assertion ran; this is a navigation-time failure before the test could even begin its scenario. Filing this as a defect against the app under test would be wrong — the dev server / docker / network is the issue.",
+    "suggestedAction": "investigate_env",
+    "signals": [
+      "Error contains net::ERR_CONNECTION_REFUSED — classic infra signature",
+      "Failure occurs at page.goto, before any app assertion executed",
+      "Duration ~30s suggests Playwright navigation timeout on a dead host",
+      "Prior runs (r9, r8) passed against the same target — local env regressed"
+    ]
+  },
+  "selfReportedConfidence": 0.95
+}

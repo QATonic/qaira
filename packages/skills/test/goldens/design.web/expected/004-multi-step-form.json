@@ -1,0 +1,135 @@
+{
+  "designSpec": {
+    "featureName": "multi-step-checkout-form",
+    "suiteName": "checkout/multi-step-form",
+    "scenarios": [
+      {
+        "id": "S1",
+        "name": "User completes address, shipping, and review steps in order and places the order",
+        "requirementIds": ["R1", "R4"],
+        "preconditions": [
+          "User is authenticated",
+          "Cart contains at least one item",
+          "Payment gateway is reachable"
+        ],
+        "steps": [
+          "Open the checkout page on the address step",
+          "Fill all required address fields and click Next",
+          "Select a shipping option and click Next",
+          "Confirm the order summary on the review step",
+          "Click Place Order"
+        ],
+        "oracle": "Confirmation page renders with the new order id and the cart is emptied",
+        "dataNeeds": ["valid address", "available shipping option", "valid saved payment"],
+        "priority": "P0",
+        "riskLevel": "CRITICAL",
+        "testType": "happy_path",
+        "automationSuitability": 0.85,
+        "designTechnique": "state_transition"
+      },
+      {
+        "id": "S2",
+        "name": "Required field validation blocks Next on the address step",
+        "requirementIds": ["R3"],
+        "preconditions": ["User is on the address step"],
+        "steps": ["Leave one required field empty", "Click Next"],
+        "oracle": "Validation message appears under the empty field and the step does not advance",
+        "dataNeeds": ["partial address with one required field missing"],
+        "priority": "P0",
+        "riskLevel": "MEDIUM",
+        "testType": "negative",
+        "automationSuitability": 0.9,
+        "designTechnique": "decision_table"
+      },
+      {
+        "id": "S3",
+        "name": "Navigating back from shipping to address preserves the entered address data",
+        "requirementIds": ["R2"],
+        "preconditions": ["User has completed the address step"],
+        "steps": ["From the shipping step, click Back", "Inspect the address fields"],
+        "oracle": "Address step renders with all previously entered values still populated",
+        "dataNeeds": ["completed address from prior step"],
+        "priority": "P1",
+        "riskLevel": "MEDIUM",
+        "testType": "state_transition",
+        "automationSuitability": 0.85,
+        "designTechnique": "state_transition"
+      },
+      {
+        "id": "S4",
+        "name": "Boundary: address line at the maximum allowed length is accepted",
+        "requirementIds": ["R3"],
+        "preconditions": ["User is on the address step"],
+        "steps": [
+          "Enter a value of exactly the maximum allowed length in the address line field",
+          "Fill the remaining required fields",
+          "Click Next"
+        ],
+        "oracle": "The step advances and the value is preserved on the next step",
+        "dataNeeds": ["address-line value at maximum length"],
+        "priority": "P2",
+        "riskLevel": "LOW",
+        "testType": "boundary",
+        "automationSuitability": 0.9,
+        "designTechnique": "boundary_value_analysis"
+      },
+      {
+        "id": "S5",
+        "name": "Payment gateway failure on Place Order surfaces a recoverable error",
+        "requirementIds": ["R4"],
+        "preconditions": [
+          "User is on the review step with a complete order",
+          "Payment gateway is mocked to return an error on the first call"
+        ],
+        "steps": [
+          "Click Place Order",
+          "Observe the error",
+          "Click Retry once the gateway mock recovers"
+        ],
+        "oracle": "First attempt shows a recoverable error and the order is not finalized; retry results in a successful order placement",
+        "dataNeeds": [
+          "valid order ready to place",
+          "payment gateway mock with first-failure-then-success"
+        ],
+        "priority": "P0",
+        "riskLevel": "CRITICAL",
+        "testType": "error_handling",
+        "automationSuitability": 0.7,
+        "designTechnique": "error_guessing"
+      },
+      {
+        "id": "S6",
+        "name": "Direct navigation to a later step without completing prior steps redirects to the first incomplete step",
+        "requirementIds": ["R1"],
+        "preconditions": ["User has not completed the address step"],
+        "steps": ["Navigate directly to the review step URL", "Observe the page that renders"],
+        "oracle": "User is redirected to the address step and a hint indicates earlier steps must be completed first",
+        "dataNeeds": ["empty cart state from prior steps"],
+        "priority": "P1",
+        "riskLevel": "MEDIUM",
+        "testType": "state_transition",
+        "automationSuitability": 0.85,
+        "designTechnique": "state_transition"
+      }
+    ],
+    "coverageNotes": {
+      "requirementCoverage": [
+        { "requirementId": "R1", "scenarioIds": ["S1", "S6"] },
+        { "requirementId": "R2", "scenarioIds": ["S3"] },
+        { "requirementId": "R3", "scenarioIds": ["S2", "S4"] },
+        { "requirementId": "R4", "scenarioIds": ["S1", "S5"] }
+      ],
+      "gapsIdentified": [
+        "Concurrent checkout sessions for the same cart are not modeled — defer to integration suite once session-locking design is finalized"
+      ],
+      "designTechniquesUsed": [
+        "state_transition",
+        "decision_table",
+        "boundary_value_analysis",
+        "error_guessing"
+      ]
+    }
+  },
+  "selfReportedConfidence": 0.86,
+  "reasoning": "Six scenarios cover all four requirements with happy/negative/boundary/state-transition/error variety; concurrency flagged as out-of-scope gap."
+}

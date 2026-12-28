@@ -1,0 +1,23 @@
+{
+  "testResult": {
+    "file": "tests/auth/signup/email-password-signup.spec.ts",
+    "name": "auth/signup > S1: Happy path signup",
+    "status": "failed",
+    "error": {
+      "message": "locator.click: Timeout 5000ms exceeded.\n    waiting for getByTestId('signup-submit')\n    locator resolved to 0 elements",
+      "stack": "Error: locator.click\n    at tests/auth/signup/email-password-signup.spec.ts:18:42"
+    },
+    "attachments": ["screenshots/signup-S1.png", "traces/signup-S1.zip"],
+    "durationMs": 5043,
+    "historicalRuns": [
+      { "runId": "r10", "status": "failed", "timestamp": "2026-05-06T11:00:00Z" },
+      { "runId": "r9", "status": "passed", "timestamp": "2026-05-05T11:00:00Z" },
+      { "runId": "r8", "status": "passed", "timestamp": "2026-05-04T11:00:00Z" },
+      { "runId": "r7", "status": "passed", "timestamp": "2026-05-03T11:00:00Z" }
+    ]
+  },
+  "designSpec": {
+    "scenarioId": "S1",
+    "oracle": "User is redirected to the authenticated landing page"
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "fix": {
+    "oldLocator": "page.getByTestId('search-input')",
+    "newLocator": "page.getByTestId('open-search').click(); await page.getByTestId('search-input')",
+    "fixKind": "structure_changed",
+    "confidence": 0.7,
+    "reasoning": "The search input still exists with the original testid, but it now lives inside a 'search-drawer' that is hidden by default. A new 'open-search' button has been added — a UI redesign moved the search behind a drawer. The fix needs an extra interaction step (click open-search) before the existing locator becomes addressable. This is a structural change rather than a selector change, so applyRecommendation is human_review: the test author may want to introduce a page-object helper rather than inline the new step.",
+    "candidatesConsidered": [
+      {
+        "locator": "page.getByTestId('search-input')",
+        "rejected_reason": "Selector itself is correct — the element exists. The issue is its parent container is hidden until the drawer opens, so the locator times out waiting for visibility."
+      },
+      {
+        "locator": "page.getByRole('searchbox')",
+        "rejected_reason": "Same problem — element exists in DOM but is gated behind the drawer; role-based locator wouldn't change the outcome."
+      }
+    ]
+  },
+  "patchPreview": "--- a/tests/catalog/search.spec.ts\n+++ b/tests/catalog/search.spec.ts\n@@ -13,2 +13,3 @@\n     await page.goto('/catalog');\n+    await page.getByTestId('open-search').click();\n     await page.getByTestId('search-input').fill(keyword);",
+  "applyRecommendation": "human_review",
+  "selfReportedConfidence": 0.7
+}

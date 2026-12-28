@@ -1,0 +1,32 @@
+{
+  "name": "@qaira/skills",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Qaira skill registry: prompts, schemas, tools, model tier per skill.",
+  "license": "MIT",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsup",
+    "test": "vitest run --configLoader runner",
+    "test:unit": "vitest run --configLoader runner test/unit",
+    "test:integration": "vitest run --configLoader runner test/integration --passWithNoTests",
+    "test:coverage": "vitest run --configLoader runner --coverage",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@qaira/runtime": "workspace:*",
+    "@qaira/shared": "workspace:*",
+    "zod": "^3.23.8"
+  }
+}

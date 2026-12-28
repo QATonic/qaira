@@ -1,0 +1,39 @@
+{
+  "config": {
+    "version": "1.56.0"
+  },
+  "stats": {
+    "expected": 1,
+    "unexpected": 0,
+    "flaky": 0,
+    "skipped": 0,
+    "duration": 1000,
+    "startTime": "2026-10-14T12:00:00.000Z"
+  },
+  "suites": [
+    {
+      "title": "auth/signup",
+      "file": "tests/auth/signup.spec.ts",
+      "specs": [
+        {
+          "title": "S1: signs up",
+          "file": "tests/auth/signup.spec.ts",
+          "ok": true,
+          "tests": [
+            {
+              "expectedStatus": "passed",
+              "results": [
+                {
+                  "status": "passed",
+                  "duration": 500,
+                  "retry": 0,
+                  "attachments": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,168 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://qaira.dev/schemas/cli-protocol-v1.schema.json",
+  "title": "Qaira CLI Protocol v1 Record",
+  "oneOf": [{ "$ref": "#/$defs/result" }, { "$ref": "#/$defs/error" }, { "$ref": "#/$defs/event" }],
+  "$defs": {
+    "base": {
+      "type": "object",
+      "required": ["schemaVersion", "kind", "command"],
+      "properties": {
+        "schemaVersion": { "const": "1.1.0" },
+        "kind": { "enum": ["result", "error", "event"] },
+        "command": { "type": "string", "minLength": 1 }
+      }
+    },
+    "errorContract": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["code", "message", "category"],
+      "properties": {
+        "code": { "type": "string", "pattern": "^qaira\\." },
+        "message": { "type": "string", "minLength": 1 },
+        "category": {
+          "enum": [
+            "user",
+            "gate",
+            "tool",
+            "llm",
+            "internal",
+            "network_divergence",
+            "test_failure",
+            "cancelled"
+          ]
+        },
+        "requestId": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Provider request id, when a provider call failed (for example a rejected API key)."
+        }
+      }
+    },
+    "result": {
+      "allOf": [
+        { "$ref": "#/$defs/base" },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["schemaVersion", "kind", "command", "status", "exitCode", "data"],
+          "properties": {
+            "schemaVersion": { "const": "1.1.0" },
+            "kind": { "const": "result" },
+            "command": { "type": "string", "minLength": 1 },
+            "status": {
+              "enum": ["ok", "blocked", "error", "network_divergence", "cancelled"]
+            },
+            "exitCode": { "enum": [0, 1, 2, 3, 4, 5, 6, 7, 130] },
+            "data": { "type": "object" }
+          },
+          "oneOf": [
+            { "properties": { "status": { "const": "ok" }, "exitCode": { "const": 0 } } },
+            { "properties": { "status": { "const": "blocked" }, "exitCode": { "const": 2 } } },
+            {
+              "properties": {
+                "status": { "const": "network_divergence" },
+                "exitCode": { "const": 6 }
+              }
+            },
+            {
+              "properties": { "status": { "const": "cancelled" }, "exitCode": { "const": 130 } }
+            },
+            {
+              "properties": {
+                "status": { "const": "error" },
+                "exitCode": { "enum": [1, 3, 4, 5, 7] }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "error": {
+      "allOf": [
+        { "$ref": "#/$defs/base" },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["schemaVersion", "kind", "command", "status", "exitCode", "data", "error"],
+          "properties": {
+            "schemaVersion": { "const": "1.1.0" },
+            "kind": { "const": "error" },
+            "command": { "type": "string", "minLength": 1 },
+            "status": { "const": "error" },
+            "exitCode": { "enum": [1, 2, 3, 4, 5, 6, 7, 130] },
+            "data": { "type": "object" },
+            "error": { "$ref": "#/$defs/errorContract" }
+          },
+          "oneOf": [
+            {
+              "properties": {
+                "exitCode": { "const": 1 },
+                "error": { "properties": { "category": { "const": "user" } } }
+              }
+            },
+            {
+              "properties": {
+                "exitCode": { "const": 2 },
+                "error": { "properties": { "category": { "const": "gate" } } }
+              }
+            },
+            {
+              "properties": {
+                "exitCode": { "const": 3 },
+                "error": { "properties": { "category": { "const": "tool" } } }
+              }
+            },
+            {
+              "properties": {
+                "exitCode": { "const": 4 },
+                "error": { "properties": { "category": { "const": "llm" } } }
+              }
+            },
+            {
+              "properties": {
+                "exitCode": { "const": 5 },
+                "error": { "properties": { "category": { "const": "internal" } } }
+              }
+            },
+            {
+              "properties": {
+                "exitCode": { "const": 6 },
+                "error": { "properties": { "category": { "const": "network_divergence" } } }
+              }
+            },
+            {
+              "properties": {
+                "exitCode": { "const": 7 },
+                "error": { "properties": { "category": { "const": "test_failure" } } }
+              }
+            },
+            {
+              "properties": {
+                "exitCode": { "const": 130 },
+                "error": { "properties": { "category": { "const": "cancelled" } } }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "event": {
+      "allOf": [
+        { "$ref": "#/$defs/base" },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["schemaVersion", "kind", "command", "sequence", "event"],
+          "properties": {
+            "schemaVersion": { "const": "1.1.0" },
+            "kind": { "const": "event" },
+            "command": { "type": "string", "minLength": 1 },
+            "sequence": { "type": "integer", "minimum": 0 },
+            "event": {}
+          }
+        }
+      ]
+    }
+  }
+}

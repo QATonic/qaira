@@ -1,0 +1,5 @@
+{
+  "description": "users can register, log in, reset their password via email link, and delete their account",
+  "command": "test",
+  "testType": "web"
+}
