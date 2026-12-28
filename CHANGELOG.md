@@ -21,6 +21,8 @@ kept, unchanged, in [docs/history/qaios-changelog.md](docs/history/qaios-changel
   zod 3 (GHSA-mrhx-c7xc-m3w5) is fixed only in zod 4, a separate migration.
 - **Vulnerabilities are reported on GitHub.** Use the repository's private vulnerability report; the
   `security@qaira.dev` address is no longer used.
+- **npm releases carry provenance.** The release workflow publishes with npm trusted publishing, so
+  no npm token is stored and npm shows which commit and workflow built the package.
 
 ### Changed
 
